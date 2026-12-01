@@ -131,8 +131,10 @@
     // Progress Dashboard, Milestones & Setup
     dom.progressGreetingBanner = $('progress-greeting-banner');
     dom.progressGreetingHeading = $('progress-greeting-heading');
+    dom.progressGreetingSub = $('progress-greeting-sub');
     dom.liveWatchFlag = $('live-watch-flag');
     dom.liveWatchTime = $('live-watch-time');
+    dom.liveWatchDate = $('live-watch-date');
     dom.liveWatchZone = $('live-watch-zone');
     dom.progressDashboardCard = $('progress-dashboard-card');
     dom.trimesterBadge = $('trimester-badge');
@@ -3532,17 +3534,45 @@
     }
   }
 
+  function getGreetingBannerQuote(code, hour) {
+    if (hour >= 5 && hour < 12) {
+      return code === 'IN'
+        ? '“A gentle new morning — wishing you and baby a peaceful, blessed day ahead.”'
+        : '“A gentle new morning — one quiet breath, one day closer to holding your little universe.”';
+    }
+    if (hour >= 12 && hour < 17) {
+      return '“Pause for a sip of water, mama — you are growing a miracle in every quiet hour.”';
+    }
+    if (hour >= 17 && hour < 21) {
+      return '“Soften your shoulders tonight — today you carried love in ways words can’t measure.”';
+    }
+    return '“In the quiet stillness of the night, two heartbeats rest together — you are doing wonderfully.”';
+  }
+
   function updateLiveWatch() {
+    const now = new Date();
+    const code = detectUserCountryCode();
     if (dom.liveWatchFlag && !dom.liveWatchFlag.dataset.rendered) {
-      const code = detectUserCountryCode();
       dom.liveWatchFlag.innerHTML = `${getCountryFlagSvg(code)}${code ? `<span>${code}</span>` : ''}`;
       dom.liveWatchFlag.dataset.rendered = '1';
     }
     if (dom.liveWatchTime) {
-      dom.liveWatchTime.textContent = formatCountryWatchTime(new Date(), true);
+      dom.liveWatchTime.textContent = formatCountryWatchTime(now, true);
+    }
+    if (dom.liveWatchDate && !dom.liveWatchDate.dataset.rendered) {
+      try {
+        dom.liveWatchDate.textContent = `· ${now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}`;
+      } catch (_) {
+        dom.liveWatchDate.textContent = '';
+      }
+      dom.liveWatchDate.dataset.rendered = '1';
     }
     if (dom.liveWatchZone && !dom.liveWatchZone.textContent) {
       dom.liveWatchZone.textContent = getCountryWatchZoneLabel();
+    }
+    if (dom.progressGreetingSub && !dom.progressGreetingSub.dataset.rendered) {
+      dom.progressGreetingSub.textContent = getGreetingBannerQuote(code, now.getHours());
+      dom.progressGreetingSub.dataset.rendered = '1';
     }
   }
 
