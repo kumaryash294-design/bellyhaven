@@ -4112,13 +4112,14 @@
       searchRes.matches.forEach((entry) => {
         dom.babyNamesDirectoryList.appendChild(buildDirectoryRow(entry, savedMap, false));
       });
-      if (!isPro && searchRes.lockedCount > 0) {
-        dom.babyNamesDirectoryList.appendChild(
-          buildBabyNamesProCard(
-            `${searchRes.lockedCount} more match(es) in Blossom PRO letters`,
-            `Matches also found under letter(s): ${searchRes.lockedLetters.join(', ')}. Unlock all 26 A–Z letters & 1-tap saving.`
-          )
-        );
+      if (!isPro) {
+        const upsellTitle = searchRes.lockedCount > 0
+          ? `Want to search ${searchRes.lockedCount}+ more names?`
+          : 'Want to search all US & European A–Z names?';
+        const upsellBody = searchRes.lockedCount > 0
+          ? `More matching names are waiting in letter(s): ${searchRes.lockedLetters.join(', ')} and extended A–Z packs. If you want to search more names, unlock Blossom PRO.`
+          : 'Free lets you browse 15 names each in A, K, M, R, S. If you want to search more names across all 26 letters A–Z, unlock Blossom PRO.';
+        dom.babyNamesDirectoryList.appendChild(buildBabyNamesProCard(upsellTitle, upsellBody));
       }
       return;
     }
@@ -4127,8 +4128,8 @@
     if (res.unlocked) {
       if (dom.babyNamesExploreStatus) {
         dom.babyNamesExploreStatus.textContent = isPro
-          ? `Letter ${res.letter} · ${res.names.length} curated names ✨ (All A–Z unlocked)`
-          : `Letter ${res.letter} (Free) · ${res.names.length} curated names · Free letters: A, K, M, R, S`;
+          ? `Letter ${res.letter} · ${res.names.length} US & European names ✨ (All A–Z unlocked)`
+          : `Letter ${res.letter} (Free) · Showing ${res.names.length} of ${res.totalCount} names · Free letters: A, K, M, R, S`;
       }
       if (res.names.length === 0) {
         dom.babyNamesDirectoryList.appendChild(
@@ -4139,6 +4140,14 @@
       res.names.forEach((entry) => {
         dom.babyNamesDirectoryList.appendChild(buildDirectoryRow(entry, savedMap, false));
       });
+      if (!isPro && res.extraLockedCount > 0) {
+        dom.babyNamesDirectoryList.appendChild(
+          buildBabyNamesProCard(
+            `Want more "${res.letter}" names? Unlock Blossom PRO ✨`,
+            `You're viewing ${res.names.length} free US & European "${res.letter}" names. If you want to search & save ${res.extraLockedCount}+ more "${res.letter}" names (and unlock all B–Z), upgrade to Blossom PRO.`
+          )
+        );
+      }
       return;
     }
 

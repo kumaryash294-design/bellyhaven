@@ -989,20 +989,30 @@
         assertEqual(babyNamesDirMod.isLetterUnlocked('Z', false), false);
         assertEqual(babyNamesDirMod.isLetterUnlocked('Z', true), true);
 
-        const freeA = babyNamesDirMod.getLetterEntries('A', { category: 'girl', isPro: false });
+        const freeA = babyNamesDirMod.getLetterEntries('A', { category: 'all', isPro: false });
         assertEqual(freeA.unlocked, true);
-        assertTrue(freeA.names.length >= 3);
-        assertTrue(freeA.names.every((n) => n.category === 'girl'));
+        assertEqual(freeA.names.length, 15);
+        assertTrue(freeA.extraLockedCount >= 15);
+
+        const freeAGirl = babyNamesDirMod.getLetterEntries('A', { category: 'girl', isPro: false });
+        assertEqual(freeAGirl.unlocked, true);
+        assertEqual(freeAGirl.names.length, 15);
+        assertTrue(freeAGirl.extraLockedCount >= 2);
+        assertTrue(freeAGirl.names.every((n) => n.category === 'girl'));
+
+        const freeABoy = babyNamesDirMod.getLetterEntries('A', { category: 'boy', isPro: false });
+        assertEqual(freeABoy.names.length, 15);
+        assertTrue(freeABoy.names.every((n) => n.category === 'boy'));
 
         const lockedZ = babyNamesDirMod.getLetterEntries('Z', { category: 'all', isPro: false });
         assertEqual(lockedZ.unlocked, false);
         assertEqual(lockedZ.names.length, 0);
-        assertTrue(lockedZ.totalCount >= 5);
+        assertTrue(lockedZ.totalCount >= 15);
         assertEqual(lockedZ.teasers.length, 2);
 
         const proZ = babyNamesDirMod.getLetterEntries('Z', { category: 'boy', isPro: true });
         assertEqual(proZ.unlocked, true);
-        assertTrue(proZ.names.length >= 3);
+        assertTrue(proZ.names.length >= 6);
 
         const freeSearch = babyNamesDirMod.searchDirectory('Zara', { isPro: false });
         assertEqual(freeSearch.matches.length, 0);
