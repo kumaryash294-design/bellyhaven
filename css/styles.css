@@ -2690,6 +2690,51 @@ a:focus-visible,
   color: var(--text);
 }
 
+.partner-share-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.partner-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.partner-share-btn.is-sms {
+  border-color: rgba(45, 136, 98, 0.36);
+  color: #266c4f;
+  background: #f4fbf8;
+}
+
+.partner-share-btn.is-whatsapp {
+  border-color: rgba(37, 211, 102, 0.42);
+  color: #1f7a44;
+  background: #f2fbf5;
+}
+
+.partner-share-btn.is-messenger {
+  border-color: rgba(0, 132, 255, 0.34);
+  color: #1660b8;
+  background: #f3f8ff;
+}
+
+.partner-share-btn.is-instagram {
+  border-color: rgba(214, 65, 133, 0.36);
+  color: #a13467;
+  background: #fff4f9;
+}
+
 /* ---------------- BOUTIQUE MATERNITY FEATURES ---------------- */
 
 /* Feature 4: Gyroscopic 3D Tilt & Specular Glassmorphism on Milestone Card */

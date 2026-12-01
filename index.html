@@ -1276,10 +1276,14 @@
       </div>
 
       <div class="stack-actions">
-        <button type="button" id="partner-native-share-btn" class="btn care-btn-rose">Share via Device</button>
-        <div class="btn-group">
-          <a id="partner-whatsapp-link" class="btn care-btn-outline" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>
-          <button type="button" id="partner-copy-btn" class="btn btn-secondary">Copy Message</button>
+        <button type="button" id="partner-native-share-btn" class="btn care-btn-rose">Share via Device (All Apps)</button>
+        <div class="partner-share-grid" role="group" aria-label="Quick share channels">
+          <a id="partner-sms-link" class="btn care-btn-outline partner-share-btn is-sms">&#128172; Text / iMessage</a>
+          <a id="partner-whatsapp-link" class="btn care-btn-outline partner-share-btn is-whatsapp" target="_blank" rel="noopener noreferrer">&#128154; WhatsApp</a>
+          <button type="button" id="partner-messenger-btn" class="btn care-btn-outline partner-share-btn is-messenger">&#128153; Messenger</button>
+          <button type="button" id="partner-instagram-btn" class="btn care-btn-outline partner-share-btn is-instagram">&#128248; Instagram</button>
+          <a id="partner-email-link" class="btn btn-secondary partner-share-btn">&#9993;&#65039; Email</a>
+          <button type="button" id="partner-copy-btn" class="btn btn-secondary partner-share-btn">&#128203; Copy</button>
         </div>
         <button type="button" id="partner-refresh-draft-btn" class="text-btn">Refresh from Live Data</button>
       </div>

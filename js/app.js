@@ -484,7 +484,11 @@
     dom.closePartnerShareBtn = $('close-partner-share-btn');
     dom.partnerUpdateText = $('partner-update-text');
     dom.partnerNativeShareBtn = $('partner-native-share-btn');
+    dom.partnerSmsLink = $('partner-sms-link');
     dom.partnerWhatsappLink = $('partner-whatsapp-link');
+    dom.partnerMessengerBtn = $('partner-messenger-btn');
+    dom.partnerInstagramBtn = $('partner-instagram-btn');
+    dom.partnerEmailLink = $('partner-email-link');
     dom.partnerCopyBtn = $('partner-copy-btn');
     dom.partnerRefreshDraftBtn = $('partner-refresh-draft-btn');
 
@@ -2773,9 +2777,17 @@
     ].join('\n');
   }
 
-  function updatePartnerWhatsappHref(message) {
-    if (!dom.partnerWhatsappLink) return;
-    dom.partnerWhatsappLink.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(message || '')}`;
+  function updatePartnerShareLinks(message) {
+    const encoded = encodeURIComponent(message || '');
+    if (dom.partnerWhatsappLink) {
+      dom.partnerWhatsappLink.href = `https://api.whatsapp.com/send?text=${encoded}`;
+    }
+    if (dom.partnerSmsLink) {
+      dom.partnerSmsLink.href = `sms:?&body=${encoded}`;
+    }
+    if (dom.partnerEmailLink) {
+      dom.partnerEmailLink.href = `mailto:?subject=${encodeURIComponent('BellyHaven Pregnancy Update')}&body=${encoded}`;
+    }
   }
 
   function openPartnerShareModal() {
@@ -2784,7 +2796,7 @@
     if (dom.partnerUpdateText) {
       dom.partnerUpdateText.value = msg;
     }
-    updatePartnerWhatsappHref(msg);
+    updatePartnerShareLinks(msg);
     dom.partnerShareModal.hidden = false;
   }
 
@@ -2816,6 +2828,23 @@
       return copied;
     } catch (_) {
       return false;
+    }
+  }
+
+  async function handlePartnerSocialCopyShare(targetUrl, appLabel) {
+    const message = dom.partnerUpdateText ? dom.partnerUpdateText.value : '';
+    const copied = await copyTextWithFallback(message);
+    showToast(
+      copied
+        ? `Message copied! Paste & send in ${appLabel}`
+        : `Opening ${appLabel} — copy message above first`
+    );
+    if (typeof window !== 'undefined' && typeof window.open === 'function') {
+      try {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      } catch (_) {
+        // Ignore popup restrictions
+      }
     }
   }
 
@@ -5219,11 +5248,28 @@
     }
     if (dom.partnerUpdateText) {
       dom.partnerUpdateText.addEventListener('input', () => {
-        updatePartnerWhatsappHref(dom.partnerUpdateText.value);
+        updatePartnerShareLinks(dom.partnerUpdateText.value);
       });
     }
     if (dom.partnerNativeShareBtn) {
       dom.partnerNativeShareBtn.addEventListener('click', handlePartnerNativeShare);
+    }
+    if (dom.partnerSmsLink) {
+      dom.partnerSmsLink.addEventListener('click', () => {
+        const msg = dom.partnerUpdateText ? dom.partnerUpdateText.value : '';
+        copyTextWithFallback(msg);
+        showToast('Opening Text / iMessage (message also copied)');
+      });
+    }
+    if (dom.partnerMessengerBtn) {
+      dom.partnerMessengerBtn.addEventListener('click', () => {
+        handlePartnerSocialCopyShare('https://www.messenger.com/', 'Messenger');
+      });
+    }
+    if (dom.partnerInstagramBtn) {
+      dom.partnerInstagramBtn.addEventListener('click', () => {
+        handlePartnerSocialCopyShare('https://www.instagram.com/direct/inbox/', 'Instagram');
+      });
     }
     if (dom.partnerCopyBtn) {
       dom.partnerCopyBtn.addEventListener('click', async () => {
@@ -5236,7 +5282,7 @@
       dom.partnerRefreshDraftBtn.addEventListener('click', () => {
         const fresh = buildPartnerUpdateMessage();
         if (dom.partnerUpdateText) dom.partnerUpdateText.value = fresh;
-        updatePartnerWhatsappHref(fresh);
+        updatePartnerShareLinks(fresh);
         showToast('Draft refreshed with latest metrics');
       });
     }
