@@ -41,14 +41,14 @@
       return {
         level: 'high',
         shortBadge: 'High BP',
-        label: 'Elevated (≥140/90)',
+        label: 'High BP Alert (≥140/90)',
         advice: 'High reading (≥140/90). Rest quietly for 15 min, re-check, and call your OB-GYN / Care Team.'
       };
     }
     if (systolic >= 130 || diastolic >= 80) {
       const lowBottomNote = diastolic < 60
-        ? ` Upper ${systolic} is slightly elevated (130–139), while lower ${diastolic} is below 60 — hydrate and mention both numbers at your next visit.`
-        : ' Slightly above baseline (130–139 / 80–89). Keep tracking daily and mention at your next prenatal visit.';
+        ? ` Upper ${systolic} is in Watch Range (above ideal <120/80), while lower ${diastolic} is below 60 — mention both at your next visit.`
+        : ' Watch range above the ideal <120/80 level. Keep tracking daily and mention at your next prenatal visit.';
       return {
         level: 'borderline',
         shortBadge: 'Watch Range',
@@ -64,11 +64,19 @@
         advice: 'Lower than usual (<90/60). Drink water, stand up slowly, and call your provider if dizzy.'
       };
     }
+    if (systolic >= 120) {
+      return {
+        level: 'mild',
+        shortBadge: 'Mildly Elevated',
+        label: 'Above Ideal (120–129 / <80)',
+        advice: 'Upper number (120–129) is slightly above ideal (<120/80 mmHg), still well below high-BP alert (140/90). Keep tracking.'
+      };
+    }
     return {
       level: 'normal',
       shortBadge: 'Normal',
-      label: 'Normal Maternal Range',
-      advice: 'Healthy & balanced reading — both upper (<130) and lower (<80) numbers are normal.'
+      label: 'Normal (<120/80 mmHg)',
+      advice: 'Best & normal range — staying under 120/80 mmHg (and above 90/60) is healthy.'
     };
   }
 
@@ -154,7 +162,9 @@
       minY,
       maxY,
       threshold140Y: Math.round(toY(140) * 10) / 10,
+      threshold120Y: Math.round(toY(120) * 10) / 10,
       threshold90Y: Math.round(toY(90) * 10) / 10,
+      threshold80Y: Math.round(toY(80) * 10) / 10,
       points: plotted,
       sysPathD: buildPath(plotted, 'ySys'),
       diaPathD: buildPath(plotted, 'yDia'),
@@ -195,8 +205,9 @@
     // Horizontal threshold & baseline grid lines
     const plotRight = model.width - model.pad.right;
     [
-      { y: model.threshold140Y, label: '140', tag: 'High limit (140)', color: '#C95A78', dash: '4 3' },
-      { y: model.threshold90Y, label: '90', tag: 'Lower limit (90)', color: '#8f6b7b', dash: '3 3' }
+      { y: model.threshold140Y, label: '140', tag: 'High alert (140)', color: '#C95A78', dash: '4 3' },
+      { y: model.threshold120Y, label: '120', tag: 'Ideal top (<120)', color: '#4d8a5b', dash: '2 3' },
+      { y: model.threshold80Y, label: '80', tag: 'Ideal bottom (<80)', color: '#5f6780', dash: '2 3' }
     ].forEach((refLine) => {
       if (refLine.y < model.pad.top || refLine.y > model.height - model.pad.bottom) return;
       svg.appendChild(

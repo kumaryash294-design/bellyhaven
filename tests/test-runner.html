@@ -889,6 +889,7 @@
         assertEqual(bpTrackerMod.parseBpReading('118/76 mmHg').systolic, 118);
         assertEqual(bpTrackerMod.parseBpReading('invalid'), null);
         assertEqual(bpTrackerMod.classifyBpReading(142, 92).level, 'high');
+        assertEqual(bpTrackerMod.classifyBpReading(124, 78).level, 'mild');
         assertEqual(bpTrackerMod.classifyBpReading(118, 76).level, 'normal');
 
         const model = bpTrackerMod.buildBpChartModel({

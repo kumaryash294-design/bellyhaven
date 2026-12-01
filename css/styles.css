@@ -4183,6 +4183,11 @@ a:focus-visible,
   gap: 4px;
 }
 
+.bp-reading-card.is-mild {
+  border-left-color: #d69f4c;
+  background: #fffdf7;
+}
+
 .bp-reading-card.is-watch {
   border-left-color: #d6892b;
   background: #fffcf6;
@@ -4232,6 +4237,11 @@ a:focus-visible,
   font-weight: 800;
   background: #e7f4ea;
   color: #2f6c3d;
+}
+
+.bp-reading-card.is-mild .bp-reading-badge {
+  background: #fdf5e4;
+  color: #8c6018;
 }
 
 .bp-reading-card.is-watch .bp-reading-badge {

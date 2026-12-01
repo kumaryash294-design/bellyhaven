@@ -3658,7 +3658,7 @@
     if (dom.bpPeakSummary) {
       dom.bpPeakSummary.textContent = model.peakSystolic !== null
         ? `Peak logged: ${model.peakSystolic}/${model.peakDiastolic} mmHg`
-        : 'Healthy threshold < 140/90 mmHg';
+        : 'Best / Normal < 120/80 mmHg · Alert ≥ 140/90';
     }
     if (dom.bpAlertBanner && dom.bpAlertText) {
       dom.bpAlertBanner.hidden = !model.hasHighAlert;
@@ -3669,7 +3669,7 @@
     if (dom.bpTrajectoryNote) {
       dom.bpTrajectoryNote.textContent = model.latest
         ? `${model.latest.classification.label} — ${model.latest.classification.advice}`
-        : 'Enter systolic/diastolic BP (e.g. 118/76) when saving Daily Check-In.';
+        : 'Normal & best BP is below 120/80 mmHg (exact 120/80 not required, calmly between 90/60 and 120/80 is healthy).';
     }
     if (dom.bpReadingsList) {
       dom.bpReadingsList.innerHTML = '';
@@ -3680,9 +3680,11 @@
             ? 'is-high'
             : lvl === 'borderline'
               ? 'is-watch'
-              : lvl === 'low'
-                ? 'is-low'
-                : 'is-normal';
+              : lvl === 'mild'
+                ? 'is-mild'
+                : lvl === 'low'
+                  ? 'is-low'
+                  : 'is-normal';
           const card = createEl('div', `bp-reading-card ${levelClass}`);
           const top = createEl('div', 'bp-reading-top');
           const parsedDate = pt.dateStr ? calc.parseLocalDate(pt.dateStr) : null;
