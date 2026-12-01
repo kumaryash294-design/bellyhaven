@@ -3441,15 +3441,60 @@
     }
   }
 
+  const TZ_TO_COUNTRY = {
+    'Asia/Kolkata': 'IN',
+    'Asia/Calcutta': 'IN',
+    'America/New_York': 'US',
+    'America/Chicago': 'US',
+    'America/Denver': 'US',
+    'America/Los_Angeles': 'US',
+    'America/Phoenix': 'US',
+    'America/Anchorage': 'US',
+    'Pacific/Honolulu': 'US',
+    'Europe/London': 'GB',
+    'America/Toronto': 'CA',
+    'America/Vancouver': 'CA',
+    'Australia/Sydney': 'AU',
+    'Australia/Melbourne': 'AU',
+    'Asia/Dubai': 'AE',
+    'Asia/Singapore': 'SG',
+    'Europe/Paris': 'FR',
+    'Europe/Berlin': 'DE',
+    'Asia/Tokyo': 'JP'
+  };
+
+  function countryCodeToFlag(code) {
+    if (!code || code.length !== 2) return '🌍';
+    const upper = code.toUpperCase();
+    return String.fromCodePoint(
+      0x1f1e6 + upper.charCodeAt(0) - 65,
+      0x1f1e6 + upper.charCodeAt(1) - 65
+    );
+  }
+
+  function detectUserCountryFlag() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (TZ_TO_COUNTRY[tz]) return countryCodeToFlag(TZ_TO_COUNTRY[tz]);
+      const lang = typeof navigator !== 'undefined' ? (navigator.language || '') : '';
+      const regionMatch = lang.match(/[-_]([A-Za-z]{2})\b/);
+      if (regionMatch) return countryCodeToFlag(regionMatch[1]);
+    } catch (_) {
+      // Fallback globe
+    }
+    return '🌍';
+  }
+
   function formatCountryWatchTime(dateObj, includeSeconds = true) {
     const dt = dateObj instanceof Date ? dateObj : new Date();
     try {
       const opts = {
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
+        hour12: true
       };
       if (includeSeconds) opts.second = '2-digit';
-      return dt.toLocaleTimeString(undefined, opts);
+      return dt.toLocaleTimeString(undefined, opts).toUpperCase();
     } catch (_) {
       return dt.toTimeString().slice(0, includeSeconds ? 8 : 5);
     }
@@ -3469,7 +3514,8 @@
 
   function updateLiveWatch() {
     if (dom.liveWatchTime) {
-      dom.liveWatchTime.textContent = formatCountryWatchTime(new Date(), true);
+      const flag = detectUserCountryFlag();
+      dom.liveWatchTime.textContent = `${flag} ${formatCountryWatchTime(new Date(), true)}`;
     }
     if (dom.liveWatchZone && !dom.liveWatchZone.textContent) {
       dom.liveWatchZone.textContent = getCountryWatchZoneLabel();
