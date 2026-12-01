@@ -72,9 +72,10 @@
   <script src="../js/baby-names-data.js"></script>
   <script src="../js/haven-vault.js"></script>
   <script src="../js/onboarding.js"></script>
+  <script src="../js/referral.js"></script>
   <script src="../js/blossom-paywall.js"></script>
   <script>
-    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod, onboardingMod) {
+    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod, onboardingMod, referralMod) {
       'use strict';
 
       const tests = [];
@@ -1057,6 +1058,51 @@
         assertEqual(onboardingMod.hasCompletedOnboarding(mem), false);
       });
 
+      test('referral module generates share link, heartfelt quotes & computes $17.99 / $14.99 / FREE tiers', () => {
+        const mem = createMemoryStorage();
+        let st = referralMod.loadReferralState(mem, 'Sarah');
+        assertTrue(st.myCode.startsWith('SARAH-'));
+
+        // Default tier -> $19.99
+        let offer = referralMod.getEffectiveFullPassOffer(st);
+        assertEqual(offer.amount, '19.99');
+        assertEqual(offer.isFree, false);
+
+        // Zero-payment buddy share -> $17.99 ($2 off) + dynamic PayPal payload
+        st = referralMod.recordShareAction(mem, 'Sarah');
+        offer = referralMod.getEffectiveFullPassOffer(st);
+        assertEqual(offer.amount, '17.99');
+        assertEqual(offer.dailyRate, '0.06');
+        const payload17 = blossomMod.buildOrderPayload('onetime', { amount: offer.amount });
+        assertEqual(payload17.purchase_units[0].amount.value, '17.99');
+
+        // Share text includes heart-touching quote + code + ?ref= link
+        const msg = referralMod.buildReferralShareMessage(st, 'https://bellyhaven.example/app/', 'Sarah');
+        assertTrue(msg.includes('tiny heartbeat'));
+        assertTrue(msg.includes(st.myCode));
+        assertTrue(msg.includes(`?ref=${st.myCode}`));
+
+        // 1 Paid Friend -> $14.99 ($5 off) + heartfelt quote
+        st = referralMod.syncPaidReferrals(1, mem);
+        offer = referralMod.getEffectiveFullPassOffer(st);
+        assertEqual(offer.amount, '14.99');
+        assertEqual(offer.dailyRate, '0.05');
+        assertTrue(offer.quote.includes('multiplies the calm'));
+
+        // 3 Paid Friends -> Full Journey Pass FREE
+        st = referralMod.syncPaidReferrals(3, mem);
+        offer = referralMod.getEffectiveFullPassOffer(st);
+        assertEqual(offer.isFree, true);
+        assertEqual(offer.amount, '0.00');
+        assertTrue(offer.quote.includes('three expecting hearts'));
+
+        // Inbound ?ref= friend link also grants $14.99 ($5 off)
+        referralMod.clearReferralStorage(mem);
+        const inbound = referralMod.applyInboundReferralFromSearch('?ref=EMILY-8X2Q', mem, 'Maya');
+        assertEqual(inbound.applied, true);
+        assertEqual(referralMod.getEffectiveFullPassOffer(inbound.state).amount, '14.99');
+      });
+
       const resultsList = document.getElementById('results');
       const summaryEl = document.getElementById('summary');
 
@@ -1095,7 +1141,8 @@
       window.BellyHavenPostpartum,
       window.BellyHavenVault,
       window.BellyHavenBabyNames,
-      window.BellyHavenOnboarding
+      window.BellyHavenOnboarding,
+      window.BellyHavenReferral
     );
   </script>
 </body>

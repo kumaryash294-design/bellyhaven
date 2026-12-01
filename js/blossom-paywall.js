@@ -114,12 +114,24 @@
     return isBlossomPro();
   }
 
-  function getPlan(planId) {
-    return planId === 'monthly' ? PLANS.monthly : PLANS.onetime;
+  function getPlan(planId, customOptions = {}) {
+    if (planId === 'monthly') return PLANS.monthly;
+    const customAmt = customOptions && customOptions.amount ? String(customOptions.amount) : '';
+    if (customAmt && /^\d+\.\d{2}$/.test(customAmt) && customAmt !== PLANS.onetime.amount) {
+      const rate = computeDailyRate(customAmt, FULL_JOURNEY_DAYS);
+      return Object.assign({}, PLANS.onetime, {
+        amount: customAmt,
+        dailyRate: rate,
+        priceDisplay: `$${customAmt} One-Time`,
+        checkoutLabel: `Full Journey Pass — $${customAmt} USD One-Time`,
+        badge: customOptions.badge || PLANS.onetime.badge
+      });
+    }
+    return PLANS.onetime;
   }
 
-  function buildOrderPayload(planId) {
-    const chosenPlan = getPlan(planId);
+  function buildOrderPayload(planId, customOptions = {}) {
+    const chosenPlan = getPlan(planId, customOptions);
     return {
       purchase_units: [
         {
@@ -144,8 +156,8 @@
     }
   }
 
-  function recordPurchaseUnlock(details = {}, planId = 'onetime') {
-    const plan = getPlan(planId);
+  function recordPurchaseUnlock(details = {}, planId = 'onetime', customOptions = {}) {
+    const plan = getPlan(planId, customOptions);
     const receipt = {
       orderId: details.id || details.orderID || `BH-${Date.now()}`,
       planId: plan.id,
@@ -350,6 +362,8 @@
     const statusEl = options.statusEl || null;
     const getSelectedPlanId =
       typeof options.getSelectedPlanId === 'function' ? options.getSelectedPlanId : () => 'onetime';
+    const getPlanOptions =
+      typeof options.getPlanOptions === 'function' ? options.getPlanOptions : () => ({});
     const onSuccess = typeof options.onSuccess === 'function' ? options.onSuccess : () => {};
     const onError = typeof options.onError === 'function' ? options.onError : () => {};
 
@@ -390,7 +404,7 @@
       return sdkResult;
     }
 
-    const activePlan = getPlan(getSelectedPlanId());
+    const activePlan = getPlan(getSelectedPlanId(), getPlanOptions());
     if (statusEl) {
       statusEl.textContent = `PayPal, Venmo, Apple/Google Pay & Card · $${activePlan.amount} USD`;
       statusEl.classList.remove('is-error');
@@ -406,14 +420,15 @@
           height: 44
         },
         createOrder: (_data, actions) => {
-          return actions.order.create(buildOrderPayload(getSelectedPlanId()));
+          return actions.order.create(buildOrderPayload(getSelectedPlanId(), getPlanOptions()));
         },
         onApprove: async (data, actions) => {
           const captureDetails = await actions.order.capture();
           const chosenPlanId = getSelectedPlanId();
           const receipt = recordPurchaseUnlock(
             { ...(captureDetails || {}), orderID: data && data.orderID },
-            chosenPlanId
+            chosenPlanId,
+            getPlanOptions()
           );
           onSuccess(receipt, captureDetails);
         },

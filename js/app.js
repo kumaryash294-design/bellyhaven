@@ -1,4 +1,4 @@
-(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod, onboardingMod) {
+(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod, onboardingMod, referralMod) {
   'use strict';
 
   const RING_RADIUS = 56;
@@ -53,6 +53,9 @@
   let enteredPinBuffer = '';
   let onboardingStep = 1;
   let onboardingDraft = onboardingMod ? onboardingMod.loadOnboardingPrefs() : null;
+  let referralState = referralMod
+    ? referralMod.loadReferralState(undefined, store.loadUserName ? store.loadUserName() : '')
+    : null;
   const PHOTO_VAULT_PAYWALL_MSG =
     'Unlock unlimited private Bump & Ultrasound Vault storage with BellyHaven Blossom PRO.';
   const BABY_NAMES_PAYWALL_MSG =
@@ -529,10 +532,40 @@
     dom.blossomPlanSelector = $('blossom-plan-selector');
     dom.blossomPlanMonthly = $('blossom-plan-monthly');
     dom.blossomPlanOnetime = $('blossom-plan-onetime');
+    dom.blossomOnetimeBadge = $('blossom-onetime-badge');
+    dom.blossomOnetimeStrike = $('blossom-onetime-strike');
+    dom.blossomOnetimePrice = $('blossom-onetime-price');
+    dom.blossomOnetimeTerm = $('blossom-onetime-term');
+    dom.blossomOnetimeDaily = $('blossom-onetime-daily');
+    dom.blossomOnetimeDesc = $('blossom-onetime-desc');
+    dom.blossomReferralBarQuote = $('blossom-referral-bar-quote');
+    dom.blossomReferralBarText = $('blossom-referral-bar-text');
+    dom.blossomOpenReferralBtn = $('blossom-open-referral-btn');
     dom.blossomCheckoutSummary = $('blossom-checkout-summary');
     dom.paypalStatusNote = $('paypal-status-note');
     dom.paypalButtonContainer = $('paypal-button-container');
     dom.blossomMaybeLaterBtn = $('blossom-maybe-later-btn');
+
+    // Share App & Refer Friends Modal
+    dom.openReferralBtn = $('open-referral-btn');
+    dom.settingsReferBtn = $('settings-refer-btn');
+    dom.referralModal = $('referral-modal');
+    dom.closeReferralBtn = $('close-referral-btn');
+    dom.refHeroQuote = $('ref-hero-quote');
+    dom.refInboundBadge = $('ref-inbound-badge');
+    dom.refMyCodeVal = $('ref-my-code-val');
+    dom.refShareUrlInput = $('ref-share-url-input');
+    dom.refCopyLinkBtn = $('ref-copy-link-btn');
+    dom.refNativeShareBtn = $('ref-native-share-btn');
+    dom.refSmsLink = $('ref-sms-link');
+    dom.refWhatsappLink = $('ref-whatsapp-link');
+    dom.refTierBuddy = $('ref-tier-buddy');
+    dom.refTierBuddyBadge = $('ref-tier-buddy-badge');
+    dom.refTierOne = $('ref-tier-one');
+    dom.refTierOneBadge = $('ref-tier-one-badge');
+    dom.refTierThree = $('ref-tier-three');
+    dom.refTierThreeBadge = $('ref-tier-three-badge');
+    dom.refUseOfferBtn = $('ref-use-offer-btn');
   }
 
   function persist() {
@@ -3455,10 +3488,115 @@
     executeBirthPlanPrint();
   }
 
-  /* ---------------- BELLYHAVEN BLOSSOM PAYWALL & PAYPAL ---------------- */
+  /* ---------------- BELLYHAVEN BLOSSOM PAYWALL, REFERRALS & PAYPAL ---------------- */
+
+  function getActiveFullPassOffer() {
+    if (!referralMod) {
+      return {
+        tier: 'standard',
+        amount: '19.99',
+        dailyRate: '0.07',
+        isFree: false,
+        badge: 'Save 55% • Best Value',
+        subline: 'Pay once. Keep forever. Covers all 40 weeks + postpartum care with zero auto-renewal.',
+        quote: '“Every tiny heartbeat deserves a calm, private haven — share with friends to unlock special gifts.”'
+      };
+    }
+    return referralMod.getEffectiveFullPassOffer(referralState);
+  }
+
+  function renderReferralUi() {
+    if (!referralMod || !referralState) return;
+    const userName = store.loadUserName ? store.loadUserName() : '';
+    const href = typeof window !== 'undefined' && window.location ? window.location.href : '';
+    const shareUrl = referralMod.buildShareUrl(referralState.myCode, href);
+    const shareText = referralMod.buildReferralShareMessage(referralState, href, userName);
+    const offer = getActiveFullPassOffer();
+
+    if (dom.refMyCodeVal) dom.refMyCodeVal.textContent = referralState.myCode;
+    if (dom.refShareUrlInput) dom.refShareUrlInput.value = shareUrl;
+    if (dom.refSmsLink) dom.refSmsLink.href = `sms:?&body=${encodeURIComponent(shareText)}`;
+    if (dom.refWhatsappLink) {
+      dom.refWhatsappLink.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+    }
+
+    if (dom.refInboundBadge) {
+      if (referralState.referredByCode) {
+        dom.refInboundBadge.textContent = `🎁 Friend code ${referralState.referredByCode} applied — $5 Off ($14.99) unlocked!`;
+        dom.refInboundBadge.hidden = false;
+      } else {
+        dom.refInboundBadge.hidden = true;
+      }
+    }
+
+    if (dom.refTierBuddy) dom.refTierBuddy.classList.toggle('is-unlocked', referralState.buddyShareUnlocked);
+    if (dom.refTierBuddyBadge) {
+      dom.refTierBuddyBadge.textContent = referralState.buddyShareUnlocked ? 'Unlocked ✓' : 'Tap Share Above';
+    }
+
+    const onePaidUnlocked = referralState.paidReferrals >= 1 || Boolean(referralState.referredByCode);
+    if (dom.refTierOne) dom.refTierOne.classList.toggle('is-unlocked', onePaidUnlocked);
+    if (dom.refTierOneBadge) {
+      dom.refTierOneBadge.textContent =
+        referralState.paidReferrals >= 1
+          ? 'Unlocked ✓'
+          : referralState.referredByCode
+            ? 'Invite $14.99 ✓'
+            : '0 / 1 Paid';
+    }
+
+    const threePaidUnlocked = referralState.paidReferrals >= 3;
+    if (dom.refTierThree) dom.refTierThree.classList.toggle('is-unlocked', threePaidUnlocked);
+    if (dom.refTierThreeBadge) {
+      dom.refTierThreeBadge.textContent = threePaidUnlocked
+        ? 'FREE Unlocked ✓'
+        : `${Math.min(3, referralState.paidReferrals)} / 3 Paid`;
+    }
+
+    if (dom.refUseOfferBtn) {
+      if (isBlossomPro() || offer.isFree) {
+        dom.refUseOfferBtn.textContent = 'Blossom PRO Active — Thank You 💕';
+      } else {
+        dom.refUseOfferBtn.textContent = `Unlock Full Journey Pass ($${offer.amount})`;
+      }
+    }
+  }
+
+  function openReferralModal() {
+    if (!dom.referralModal || !referralMod) return;
+    if (dom.settingsModal && !dom.settingsModal.hidden) closeSettingsModal();
+    if (dom.blossomPaywallModal && !dom.blossomPaywallModal.hidden) closeBlossomPaywall({ keepPendingAction: true });
+    renderReferralUi();
+    dom.referralModal.hidden = false;
+  }
+
+  function closeReferralModal() {
+    if (dom.referralModal) dom.referralModal.hidden = true;
+  }
+
+  function completeReferralShareReward() {
+    if (!referralMod) return;
+    const prevUnlocked = referralState && referralState.buddyShareUnlocked;
+    const userName = store.loadUserName ? store.loadUserName() : '';
+    referralState = referralMod.recordShareAction(undefined, userName);
+    renderReferralUi();
+    renderBlossomUi();
+    selectBlossomPlan(selectedBlossomPlanId);
+    if (!prevUnlocked) {
+      showToast('Thank you for sharing 💕 Buddy Share ($17.99 · $2 Off) unlocked!');
+    }
+  }
 
   function renderBlossomUi() {
     if (!blossomMod) return;
+    const offer = getActiveFullPassOffer();
+    if (offer.isFree && !isBlossomPro()) {
+      blossomMod.recordPurchaseUnlock({ id: 'REFERRAL-3-PAID-FREE' }, 'onetime', {
+        amount: '0.00',
+        badge: offer.badge
+      });
+    }
+
     const unlocked = isBlossomPro();
     const receipt = blossomMod.getReceipt();
 
@@ -3477,6 +3615,33 @@
       dom.settingsUpgradeBlossomBtn.textContent = unlocked ? 'Blossom Unlocked ✨' : 'Upgrade to Blossom ✨';
       dom.settingsUpgradeBlossomBtn.disabled = unlocked;
     }
+
+    if (dom.blossomOnetimeBadge) dom.blossomOnetimeBadge.textContent = offer.badge;
+    if (dom.blossomOnetimeStrike) {
+      dom.blossomOnetimeStrike.textContent = offer.tier === 'standard' ? '$44.91' : '$19.99';
+    }
+    if (dom.blossomOnetimePrice) {
+      dom.blossomOnetimePrice.textContent = offer.isFree ? 'FREE' : `$${offer.amount}`;
+    }
+    if (dom.blossomOnetimeTerm) {
+      dom.blossomOnetimeTerm.textContent = offer.isFree ? '3 Paid Friends Gift' : 'One-Time Forever';
+    }
+    if (dom.blossomOnetimeDaily) {
+      dom.blossomOnetimeDaily.textContent = offer.isFree
+        ? 'Unlocked FREE Forever 🎉'
+        : `~$${offer.dailyRate} / day • 40w + Postpartum`;
+    }
+    if (dom.blossomOnetimeDesc) dom.blossomOnetimeDesc.textContent = offer.subline;
+    if (dom.blossomReferralBarQuote) dom.blossomReferralBarQuote.textContent = offer.quote;
+    if (dom.blossomReferralBarText) {
+      dom.blossomReferralBarText.innerHTML = '';
+      if (offer.tier === 'standard') {
+        dom.blossomReferralBarText.textContent = 'Share app = $17.99 • 1 Paid Friend = $14.99 • 3 Paid = FREE';
+      } else {
+        dom.blossomReferralBarText.textContent = `${offer.headline} · 3 Paid Friends = FREE`;
+      }
+    }
+    renderReferralUi();
   }
 
   function selectBlossomPlan(planId) {
@@ -3493,7 +3658,8 @@
     }
 
     if (blossomMod && dom.blossomCheckoutSummary) {
-      const plan = blossomMod.getPlan(selectedBlossomPlanId);
+      const offer = getActiveFullPassOffer();
+      const plan = blossomMod.getPlan(selectedBlossomPlanId, isMonthly ? {} : { amount: offer.amount, badge: offer.badge });
       dom.blossomCheckoutSummary.innerHTML = '';
       dom.blossomCheckoutSummary.appendChild(document.createTextNode('Selected: '));
       dom.blossomCheckoutSummary.appendChild(createEl('strong', null, plan.title));
@@ -3561,12 +3727,17 @@
     }
 
     selectBlossomPlan('onetime');
+    renderBlossomUi();
     dom.blossomPaywallModal.hidden = false;
 
     blossomMod.renderPayPalButtons({
       container: dom.paypalButtonContainer,
       statusEl: dom.paypalStatusNote,
       getSelectedPlanId: () => selectedBlossomPlanId,
+      getPlanOptions: () => {
+        const offer = getActiveFullPassOffer();
+        return selectedBlossomPlanId === 'monthly' ? {} : { amount: offer.amount, badge: offer.badge };
+      },
       onSuccess: (receipt) => handleBlossomPurchaseSuccess(receipt),
       onError: () => {
         showToast('Checkout could not be completed — please verify your connection.');
@@ -5841,6 +6012,10 @@
         onboardingMod.clearOnboardingStorage();
         onboardingDraft = onboardingMod.createDefaultPrefs();
       }
+      if (referralMod) {
+        referralMod.clearReferralStorage();
+        referralState = referralMod.loadReferralState(undefined, '');
+      }
       if (soundEngine) {
         soundEngine.pause();
       }
@@ -5969,6 +6144,72 @@
       dom.obBirthDateInput.addEventListener('input', updateOnboardingDatePreview);
       dom.obBirthDateInput.addEventListener('change', updateOnboardingDatePreview);
     }
+
+    // Share App & Refer Friends Modal
+    if (dom.openReferralBtn) {
+      dom.openReferralBtn.addEventListener('click', openReferralModal);
+    }
+    if (dom.settingsReferBtn) {
+      dom.settingsReferBtn.addEventListener('click', openReferralModal);
+    }
+    if (dom.blossomOpenReferralBtn) {
+      dom.blossomOpenReferralBtn.addEventListener('click', openReferralModal);
+    }
+    if (dom.closeReferralBtn) {
+      dom.closeReferralBtn.addEventListener('click', closeReferralModal);
+    }
+    if (dom.referralModal) {
+      dom.referralModal.addEventListener('click', (e) => {
+        if (e.target === dom.referralModal) closeReferralModal();
+      });
+    }
+    if (dom.refCopyLinkBtn && referralMod) {
+      dom.refCopyLinkBtn.addEventListener('click', async () => {
+        const url = dom.refShareUrlInput ? dom.refShareUrlInput.value : '';
+        completeReferralShareReward();
+        await copyTextWithFallback(url);
+      });
+    }
+    if (dom.refNativeShareBtn && referralMod) {
+      dom.refNativeShareBtn.addEventListener('click', async () => {
+        const userName = store.loadUserName ? store.loadUserName() : '';
+        const href = typeof window !== 'undefined' && window.location ? window.location.href : '';
+        const text = referralMod.buildReferralShareMessage(referralState, href, userName);
+        const url = referralMod.buildShareUrl(referralState.myCode, href);
+        if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+          try {
+            await navigator.share({ title: 'BellyHaven — Calm Pregnancy Companion', text, url });
+            completeReferralShareReward();
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        await copyTextWithFallback(text);
+        completeReferralShareReward();
+      });
+    }
+    if (dom.refSmsLink && referralMod) {
+      dom.refSmsLink.addEventListener('click', () => {
+        const userName = store.loadUserName ? store.loadUserName() : '';
+        const href = typeof window !== 'undefined' && window.location ? window.location.href : '';
+        copyTextWithFallback(referralMod.buildReferralShareMessage(referralState, href, userName));
+        completeReferralShareReward();
+      });
+    }
+    if (dom.refWhatsappLink) {
+      dom.refWhatsappLink.addEventListener('click', completeReferralShareReward);
+    }
+    if (dom.refUseOfferBtn) {
+      dom.refUseOfferBtn.addEventListener('click', () => {
+        closeReferralModal();
+        if (!isBlossomPro()) {
+          openBlossomPaywall();
+        } else {
+          showToast('BellyHaven Blossom PRO is active ✨');
+        }
+      });
+    }
   }
 
   function init() {
@@ -5997,6 +6238,17 @@
     const todayIso = calc.formatLocalDateISO(new Date());
     dom.journalDate.value = todayIso;
     dom.journalDate.max = todayIso;
+    if (referralMod && typeof window !== 'undefined' && window.location) {
+      const inboundRes = referralMod.applyInboundReferralFromSearch(
+        window.location.search,
+        undefined,
+        store.loadUserName ? store.loadUserName() : ''
+      );
+      referralState = inboundRes.state;
+      if (inboundRes.applied) {
+        showToast(`🎁 Friend code ${inboundRes.code} applied — $5 Off ($14.99) unlocked!`);
+      }
+    }
     setupPwaInstall();
     bindEvents();
     initGyroscopicMilestoneTilt();
@@ -6038,5 +6290,6 @@
   window.BellyHavenPostpartum,
   window.BellyHavenVault,
   window.BellyHavenBabyNames,
-  window.BellyHavenOnboarding
+  window.BellyHavenOnboarding,
+  window.BellyHavenReferral
 );
