@@ -71,9 +71,10 @@
   <script src="../js/postpartum.js"></script>
   <script src="../js/baby-names-data.js"></script>
   <script src="../js/haven-vault.js"></script>
+  <script src="../js/onboarding.js"></script>
   <script src="../js/blossom-paywall.js"></script>
   <script>
-    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod) {
+    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod, onboardingMod) {
       'use strict';
 
       const tests = [];
@@ -698,10 +699,10 @@
 
         // Dual tier plans & PayPal purchase capture unlock
         assertEqual(blossomMod.getPlan('monthly').amount, '4.99');
-        assertEqual(blossomMod.getPlan('monthly').checkoutLabel, 'Monthly Flexibility — $4.99 USD / Month');
+        assertEqual(blossomMod.getPlan('monthly').checkoutLabel, '30-Day PRO Pass — $4.99 USD (No Auto-Debit)');
         assertEqual(blossomMod.getPlan('onetime').amount, '19.99');
-        assertEqual(blossomMod.getPlan('onetime').strikeDisplay, '$47.99');
-        assertEqual(blossomMod.getPlan('onetime').badge, 'Save ~58% • Most Popular');
+        assertEqual(blossomMod.getPlan('onetime').strikeDisplay, '$44.91');
+        assertEqual(blossomMod.getPlan('onetime').badge, 'Save 55% • Best Value');
         assertEqual(blossomMod.getPlan('onetime').checkoutLabel, 'Full Journey Pass — $19.99 USD One-Time');
 
         const onetimePayload = blossomMod.buildOrderPayload('onetime');
@@ -1024,6 +1025,38 @@
         assertEqual(proSearch.lockedCount, 0);
       });
 
+      test('blossom paywall computes daily cost rates (~$0.07/day) and no-auto-debit 30-day plan accurately', () => {
+        assertEqual(blossomMod.computeDailyRate('19.99', 280), '0.07');
+        assertEqual(blossomMod.computeDailyRate('4.99', 30), '0.17');
+        const p30 = blossomMod.getPlan('monthly');
+        const pFull = blossomMod.getPlan('onetime');
+        assertEqual(p30.amount, '4.99');
+        assertEqual(p30.dailyRate, '0.17');
+        assertTrue(p30.badge.includes('No Auto-Debit'));
+        assertEqual(pFull.amount, '19.99');
+        assertEqual(pFull.dailyRate, '0.07');
+        assertEqual(pFull.strikeDisplay, '$44.91');
+      });
+
+      test('onboarding module tracks 5 steps, lovely quotes, auto-open logic & preference persistence', () => {
+        const mem = createMemoryStorage();
+        assertEqual(onboardingMod.TOTAL_STEPS, 5);
+        assertEqual(onboardingMod.STEP_QUOTES.length, 5);
+        assertEqual(onboardingMod.shouldAutoOpenOnboarding({ profileDateStr: '', postpartumEnabled: false, pinEnabled: false }, mem), true);
+        assertEqual(onboardingMod.shouldAutoOpenOnboarding({ profileDateStr: '2026-06-01', postpartumEnabled: false, pinEnabled: false }, mem), false);
+        assertEqual(onboardingMod.shouldAutoOpenOnboarding({ profileDateStr: '', postpartumEnabled: false, pinEnabled: true }, mem), false);
+
+        const saved = onboardingMod.saveOnboardingPrefs({ stage: 'pregnant', firstName: 'Sarah', dateMode: 'edd', dateStr: '2026-10-14', journeyType: 'first', goals: ['growth', 'names'] }, mem);
+        assertEqual(saved.firstName, 'Sarah');
+        assertEqual(onboardingMod.loadOnboardingPrefs(mem).dateStr, '2026-10-14');
+
+        onboardingMod.markOnboardingDone(true, mem);
+        assertEqual(onboardingMod.hasCompletedOnboarding(mem), true);
+        assertEqual(onboardingMod.shouldAutoOpenOnboarding({ profileDateStr: '', postpartumEnabled: false, pinEnabled: false }, mem), false);
+        onboardingMod.clearOnboardingStorage(mem);
+        assertEqual(onboardingMod.hasCompletedOnboarding(mem), false);
+      });
+
       const resultsList = document.getElementById('results');
       const summaryEl = document.getElementById('summary');
 
@@ -1061,7 +1094,8 @@
       window.BellyHavenSafetyGuide,
       window.BellyHavenPostpartum,
       window.BellyHavenVault,
-      window.BellyHavenBabyNames
+      window.BellyHavenBabyNames,
+      window.BellyHavenOnboarding
     );
   </script>
 </body>

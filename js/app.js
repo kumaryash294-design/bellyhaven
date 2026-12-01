@@ -1,4 +1,4 @@
-(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod) {
+(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod, onboardingMod) {
   'use strict';
 
   const RING_RADIUS = 56;
@@ -51,6 +51,8 @@
   let activeNameLetter = 'A';
   let selectedPpMood = '';
   let enteredPinBuffer = '';
+  let onboardingStep = 1;
+  let onboardingDraft = onboardingMod ? onboardingMod.loadOnboardingPrefs() : null;
   const PHOTO_VAULT_PAYWALL_MSG =
     'Unlock unlimited private Bump & Ultrasound Vault storage with BellyHaven Blossom PRO.';
   const BABY_NAMES_PAYWALL_MSG =
@@ -386,6 +388,25 @@
     dom.saveUserNameBtn = $('save-user-name-btn');
     dom.settingsDoctorPhone = $('settings-doctor-phone');
     dom.saveDoctorPhoneBtn = $('save-doctor-phone-btn');
+    dom.openOnboardingBtn = $('open-onboarding-btn');
+    dom.onboardingModal = $('onboarding-modal');
+    dom.obBackBtn = $('ob-back-btn');
+    dom.obStepBadge = $('ob-step-badge');
+    dom.obSkipBtn = $('ob-skip-btn');
+    dom.obProgressFill = $('ob-progress-fill');
+    dom.obPrivacyCheckbox = $('ob-privacy-checkbox');
+    dom.obNameInput = $('ob-name-input');
+    dom.obStep3Heading = $('ob-step-3-heading');
+    dom.obPregDateFields = $('ob-preg-date-fields');
+    dom.obDateLabel = $('ob-date-label');
+    dom.obDateInput = $('ob-date-input');
+    dom.obPpDateFields = $('ob-pp-date-fields');
+    dom.obBabyNameInput = $('ob-baby-name-input');
+    dom.obBirthDateInput = $('ob-birth-date-input');
+    dom.obDatePreviewPill = $('ob-date-preview-pill');
+    dom.obGoalsGroup = $('ob-goals-group');
+    dom.obNextBtn = $('ob-next-btn');
+
     dom.exportJsonBtn = $('export-json-btn');
     dom.importJsonInput = $('import-json-input');
     dom.exportCsvBtn = $('export-csv-btn');
@@ -873,6 +894,10 @@
     if (dom.setupUserName) {
       saveUserNamePreference(dom.setupUserName.value);
       syncUserNameInputs();
+    }
+    if (onboardingMod) {
+      onboardingMod.markOnboardingDone(true);
+      if (dom.onboardingModal) dom.onboardingModal.hidden = true;
     }
     previewMilestoneWeek = null;
     lastRenderedMilestoneWeek = null;
@@ -3445,7 +3470,9 @@
       dom.blossomCheckoutSummary.appendChild(createEl('strong', null, plan.title));
       dom.blossomCheckoutSummary.appendChild(
         document.createTextNode(
-          ` — $${plan.amount} ${plan.currency} ${isMonthly ? '/ Month' : 'One-Time'}`
+          isMonthly
+            ? ` — $${plan.amount} ${plan.currency} (No Auto-Debit · ~$${plan.dailyRate}/day)`
+            : ` — $${plan.amount} ${plan.currency} One-Time (~$${plan.dailyRate}/day)`
         )
       );
 
@@ -4315,6 +4342,208 @@
     }
   }
 
+  /* ---------------- 5-STEP PRIVACY-FIRST ONBOARDING QUIZ ---------------- */
+
+  function dismissOnboardingModal(markDone = true) {
+    if (markDone && onboardingMod) {
+      onboardingMod.markOnboardingDone(true);
+    }
+    if (dom.onboardingModal) {
+      dom.onboardingModal.hidden = true;
+    }
+  }
+
+  function updateOnboardingDatePreview() {
+    if (!dom.obDatePreviewPill || !onboardingDraft) return;
+    if (onboardingDraft.stage === 'postpartum') {
+      const bDate = dom.obBirthDateInput ? dom.obBirthDateInput.value : '';
+      if (!bDate) {
+        dom.obDatePreviewPill.textContent = '✨ Best estimate is welcome — share baby’s birthday anytime for tailored feeding & milestone tips.';
+        return;
+      }
+      const ppAge = postpartumMod ? postpartumMod.computeBabyAge(bDate) : null;
+      dom.obDatePreviewPill.textContent = ppAge && ppAge.valid
+        ? `✨ Preview: Newborn Mode active · ${ppAge.label}`
+        : '✨ Enter today or a past birth date to preview newborn age.';
+      return;
+    }
+
+    const dVal = dom.obDateInput ? dom.obDateInput.value : '';
+    if (!dVal) {
+      dom.obDatePreviewPill.textContent = '✨ Best estimate is welcome — not sure of the exact day? Enter a close guess and update anytime in Date Setup.';
+      return;
+    }
+    const stats = calc.calculatePregnancyStats({
+      mode: onboardingDraft.dateMode || 'lmp',
+      dateStr: dVal,
+      cycleLength: state.profile.cycleLength || 28
+    });
+    if (!stats.valid) {
+      dom.obDatePreviewPill.textContent = `✨ ${stats.error}`;
+      return;
+    }
+    dom.obDatePreviewPill.textContent = `✨ Preview: ${stats.stageLabel} · Due ${calc.formatReadableDate(stats.edd)}`;
+  }
+
+  function renderOnboardingStep() {
+    if (!onboardingMod || !dom.onboardingModal) return;
+    if (!onboardingDraft) onboardingDraft = onboardingMod.loadOnboardingPrefs();
+
+    const step = Math.max(1, Math.min(onboardingMod.TOTAL_STEPS, onboardingStep));
+    onboardingStep = step;
+    for (let i = 1; i <= onboardingMod.TOTAL_STEPS; i++) {
+      const pane = document.getElementById(`ob-step-${i}`);
+      if (pane) pane.hidden = i !== step;
+    }
+
+    const meta = onboardingMod.STEP_QUOTES[step - 1];
+    if (dom.obStepBadge) {
+      dom.obStepBadge.textContent = meta ? meta.badge : `Step ${step} of 5 🌸`;
+    }
+    if (dom.obProgressFill) {
+      dom.obProgressFill.style.width = `${Math.round((step / onboardingMod.TOTAL_STEPS) * 100)}%`;
+    }
+    if (dom.obBackBtn) {
+      dom.obBackBtn.hidden = step <= 1;
+    }
+    if (dom.obNextBtn) {
+      dom.obNextBtn.textContent =
+        step === 1
+          ? 'Accept & Continue →'
+          : step === onboardingMod.TOTAL_STEPS
+            ? 'Save & Open My Calm Space ✨'
+            : 'Continue →';
+    }
+
+    if (dom.obPrivacyCheckbox) {
+      dom.obPrivacyCheckbox.checked = onboardingDraft.privacyAccepted !== false;
+    }
+    dom.onboardingModal.querySelectorAll('[data-ob-stage]').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.obStage === onboardingDraft.stage);
+    });
+    if (dom.obNameInput && dom.obNameInput.value !== (onboardingDraft.firstName || '')) {
+      dom.obNameInput.value = onboardingDraft.firstName || '';
+    }
+
+    const isPp = onboardingDraft.stage === 'postpartum';
+    if (dom.obStep3Heading) {
+      dom.obStep3Heading.textContent = isPp ? 'When Did Your Little One Arrive?' : 'When Did Your Journey Begin?';
+    }
+    if (dom.obPregDateFields) dom.obPregDateFields.hidden = isPp;
+    if (dom.obPpDateFields) dom.obPpDateFields.hidden = !isPp;
+    dom.onboardingModal.querySelectorAll('[data-ob-date-mode]').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.obDateMode === onboardingDraft.dateMode);
+    });
+    if (dom.obDateLabel) {
+      dom.obDateLabel.textContent =
+        onboardingDraft.dateMode === 'edd' ? 'Estimated Due Date (EDD)' : 'First Day of Last Period';
+    }
+    if (dom.obDateInput && onboardingDraft.dateStr && !dom.obDateInput.value) {
+      dom.obDateInput.value = onboardingDraft.dateStr;
+    }
+    if (dom.obBabyNameInput && onboardingDraft.babyName && !dom.obBabyNameInput.value) {
+      dom.obBabyNameInput.value = onboardingDraft.babyName;
+    }
+    if (dom.obBirthDateInput && onboardingDraft.birthDateIso && !dom.obBirthDateInput.value) {
+      dom.obBirthDateInput.value = onboardingDraft.birthDateIso;
+    }
+
+    dom.onboardingModal.querySelectorAll('[data-ob-journey]').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.obJourney === onboardingDraft.journeyType);
+    });
+    dom.onboardingModal.querySelectorAll('[data-ob-age]').forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.obAge === onboardingDraft.ageGroup);
+    });
+
+    if (dom.obGoalsGroup) {
+      dom.obGoalsGroup.innerHTML = '';
+      onboardingMod.GOAL_OPTIONS.forEach((opt) => {
+        const selected = (onboardingDraft.goals || []).includes(opt.id);
+        const chip = createEl('button', `choice-chip${selected ? ' is-selected' : ''}`, opt.label);
+        chip.type = 'button';
+        chip.dataset.obGoal = opt.id;
+        dom.obGoalsGroup.appendChild(chip);
+      });
+    }
+
+    updateOnboardingDatePreview();
+  }
+
+  function openOnboardingModal(startStep = 1) {
+    if (!onboardingMod || !dom.onboardingModal) return;
+    onboardingDraft = onboardingMod.loadOnboardingPrefs();
+    const savedName = store.loadUserName ? store.loadUserName() : '';
+    if (savedName && !onboardingDraft.firstName) onboardingDraft.firstName = savedName;
+    if (state.profile.dateStr) {
+      onboardingDraft.dateMode = state.profile.inputMode || 'lmp';
+      onboardingDraft.dateStr = state.profile.dateStr;
+    }
+    if (ppState && ppState.enabled) {
+      onboardingDraft.stage = 'postpartum';
+      if (ppState.babyName) onboardingDraft.babyName = ppState.babyName;
+      if (ppState.birthDateIso) onboardingDraft.birthDateIso = ppState.birthDateIso;
+    }
+    if (dom.obNameInput) dom.obNameInput.value = onboardingDraft.firstName || '';
+    if (dom.obDateInput) dom.obDateInput.value = onboardingDraft.dateStr || '';
+    if (dom.obBabyNameInput) dom.obBabyNameInput.value = onboardingDraft.babyName || '';
+    if (dom.obBirthDateInput) dom.obBirthDateInput.value = onboardingDraft.birthDateIso || '';
+
+    onboardingStep = startStep;
+    renderOnboardingStep();
+    dom.onboardingModal.hidden = false;
+  }
+
+  function finishOnboardingQuiz() {
+    if (!onboardingMod) return;
+    onboardingDraft.privacyAccepted = dom.obPrivacyCheckbox ? dom.obPrivacyCheckbox.checked : true;
+    onboardingDraft.firstName = dom.obNameInput ? dom.obNameInput.value.trim().slice(0, 40) : onboardingDraft.firstName;
+    onboardingDraft.dateStr = dom.obDateInput ? dom.obDateInput.value : onboardingDraft.dateStr;
+    onboardingDraft.babyName = dom.obBabyNameInput ? dom.obBabyNameInput.value.trim().slice(0, 40) : onboardingDraft.babyName;
+    onboardingDraft.birthDateIso = dom.obBirthDateInput ? dom.obBirthDateInput.value : onboardingDraft.birthDateIso;
+
+    const saved = onboardingMod.saveOnboardingPrefs(onboardingDraft);
+    onboardingMod.markOnboardingDone(true);
+
+    if (saved.firstName) {
+      saveUserNamePreference(saved.firstName);
+      syncUserNameInputs(saved.firstName);
+    }
+
+    if (saved.stage === 'postpartum' && postpartumMod) {
+      ppState.enabled = true;
+      ppState.babyName = saved.babyName || ppState.babyName;
+      ppState.birthDateIso = saved.birthDateIso || ppState.birthDateIso || calc.formatLocalDateISO(new Date());
+      ppState = postpartumMod.savePostpartumState(ppState);
+    } else {
+      if (ppState && ppState.enabled && postpartumMod) {
+        ppState.enabled = false;
+        ppState = postpartumMod.savePostpartumState(ppState);
+      }
+      if (saved.dateStr) {
+        const stats = calc.calculatePregnancyStats({
+          mode: saved.dateMode || 'lmp',
+          dateStr: saved.dateStr,
+          cycleLength: state.profile.cycleLength || 28
+        });
+        if (stats.valid) {
+          activeDateMode = saved.dateMode || 'lmp';
+          state.profile.inputMode = activeDateMode;
+          state.profile.dateStr = saved.dateStr;
+          dom.primaryDateInput.value = saved.dateStr;
+          previewMilestoneWeek = null;
+          lastRenderedMilestoneWeek = null;
+          persist();
+        }
+      }
+    }
+
+    dismissOnboardingModal(true);
+    renderAll();
+    triggerHaptic([12, 28, 18]);
+    startPastelConfetti();
+    showToast(saved.firstName ? `Welcome to your calm space, ${saved.firstName} 🌸` : 'Your calm BellyHaven space is ready 🌸');
+  }
+
   /* ---------------- WIRE EVENTS & INIT ---------------- */
 
   function renderAll() {
@@ -5031,6 +5260,7 @@
     // Postpartum & Newborn Mode
     if (dom.enterPostpartumBtn && postpartumMod) {
       dom.enterPostpartumBtn.addEventListener('click', () => {
+        dismissOnboardingModal(true);
         ppState.enabled = true;
         if (!ppState.birthDateIso) {
           ppState.birthDateIso = calc.formatLocalDateISO(new Date());
@@ -5561,6 +5791,10 @@
           renderPhotoVault();
         });
       }
+      if (onboardingMod) {
+        onboardingMod.clearOnboardingStorage();
+        onboardingDraft = onboardingMod.createDefaultPrefs();
+      }
       if (soundEngine) {
         soundEngine.pause();
       }
@@ -5594,8 +5828,101 @@
         renderBlossomUi();
         renderProgress();
         renderKickHistory();
+        renderBabyNames();
       }
     });
+
+    // 5-Step Privacy-First Onboarding Quiz
+    if (dom.openOnboardingBtn) {
+      dom.openOnboardingBtn.addEventListener('click', () => {
+        closeSettingsModal();
+        openOnboardingModal(1);
+      });
+    }
+    if (dom.obSkipBtn) {
+      dom.obSkipBtn.addEventListener('click', () => {
+        dismissOnboardingModal(true);
+        showToast('You can personalize anytime in Settings → Personal Setup Quiz');
+      });
+    }
+    if (dom.obBackBtn) {
+      dom.obBackBtn.addEventListener('click', () => {
+        if (onboardingStep > 1) {
+          onboardingStep--;
+          renderOnboardingStep();
+        }
+      });
+    }
+    if (dom.obNextBtn && onboardingMod) {
+      dom.obNextBtn.addEventListener('click', () => {
+        if (onboardingStep === 1 && dom.obPrivacyCheckbox && !dom.obPrivacyCheckbox.checked) {
+          showToast('Please confirm on-device privacy to continue');
+          return;
+        }
+        if (onboardingStep === 2 && dom.obNameInput) {
+          onboardingDraft.firstName = dom.obNameInput.value.trim().slice(0, 40);
+        }
+        if (onboardingStep === 3) {
+          if (dom.obDateInput) onboardingDraft.dateStr = dom.obDateInput.value;
+          if (dom.obBabyNameInput) onboardingDraft.babyName = dom.obBabyNameInput.value.trim().slice(0, 40);
+          if (dom.obBirthDateInput) onboardingDraft.birthDateIso = dom.obBirthDateInput.value;
+        }
+        if (onboardingStep < onboardingMod.TOTAL_STEPS) {
+          onboardingStep++;
+          renderOnboardingStep();
+        } else {
+          finishOnboardingQuiz();
+        }
+      });
+    }
+    if (dom.onboardingModal && onboardingMod) {
+      dom.onboardingModal.addEventListener('click', (e) => {
+        const stageCard = e.target.closest('[data-ob-stage]');
+        if (stageCard) {
+          onboardingDraft.stage = stageCard.dataset.obStage === 'postpartum' ? 'postpartum' : 'pregnant';
+          renderOnboardingStep();
+          return;
+        }
+        const modeChip = e.target.closest('[data-ob-date-mode]');
+        if (modeChip) {
+          onboardingDraft.dateMode = modeChip.dataset.obDateMode === 'edd' ? 'edd' : 'lmp';
+          renderOnboardingStep();
+          return;
+        }
+        const journeyChip = e.target.closest('[data-ob-journey]');
+        if (journeyChip) {
+          onboardingDraft.journeyType = journeyChip.dataset.obJourney === 'experienced' ? 'experienced' : 'first';
+          renderOnboardingStep();
+          return;
+        }
+        const ageChip = e.target.closest('[data-ob-age]');
+        if (ageChip) {
+          onboardingDraft.ageGroup = ageChip.dataset.obAge || '26-34';
+          renderOnboardingStep();
+          return;
+        }
+        const goalChip = e.target.closest('[data-ob-goal]');
+        if (goalChip) {
+          const id = goalChip.dataset.obGoal;
+          const set = new Set(onboardingDraft.goals || []);
+          if (set.has(id)) {
+            if (set.size > 1) set.delete(id);
+          } else {
+            set.add(id);
+          }
+          onboardingDraft.goals = Array.from(set);
+          renderOnboardingStep();
+        }
+      });
+    }
+    if (dom.obDateInput) {
+      dom.obDateInput.addEventListener('input', updateOnboardingDatePreview);
+      dom.obDateInput.addEventListener('change', updateOnboardingDatePreview);
+    }
+    if (dom.obBirthDateInput) {
+      dom.obBirthDateInput.addEventListener('input', updateOnboardingDatePreview);
+      dom.obBirthDateInput.addEventListener('change', updateOnboardingDatePreview);
+    }
   }
 
   function init() {
@@ -5634,6 +5961,16 @@
         lockAppWithPin();
       }
     }
+    if (
+      onboardingMod &&
+      onboardingMod.shouldAutoOpenOnboarding({
+        profileDateStr: state.profile.dateStr,
+        postpartumEnabled: ppState && ppState.enabled,
+        pinEnabled: vaultMod && vaultMod.hasPrivacyPin()
+      })
+    ) {
+      openOnboardingModal(1);
+    }
     checkMilestoneCelebration(getCurrentStats());
     registerServiceWorkerIfSupported();
   }
@@ -5654,5 +5991,6 @@
   window.BellyHavenSafetyGuide,
   window.BellyHavenPostpartum,
   window.BellyHavenVault,
-  window.BellyHavenBabyNames
+  window.BellyHavenBabyNames,
+  window.BellyHavenOnboarding
 );

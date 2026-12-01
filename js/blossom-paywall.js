@@ -24,32 +24,48 @@
     sdkBaseUrl: 'https://www.paypal.com/sdk/js'
   };
 
+  function computeDailyRate(amountValue, totalDays) {
+    const amount = Number(amountValue);
+    const days = Number(totalDays);
+    if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(days) || days <= 0) {
+      return '0.00';
+    }
+    return (amount / days).toFixed(2);
+  }
+
+  const MONTHLY_DAYS = 30;
+  const FULL_JOURNEY_DAYS = 280;
+
   const PLANS = {
     monthly: {
       id: 'monthly',
-      title: 'Monthly Flexibility',
-      badge: 'Flexible',
+      title: '30-Day PRO Pass',
+      badge: 'No Auto-Debit',
       amount: '4.99',
       currency: 'USD',
-      priceDisplay: '$4.99 / month',
+      durationDays: MONTHLY_DAYS,
+      dailyRate: computeDailyRate('4.99', MONTHLY_DAYS),
+      priceDisplay: '$4.99 / 30 days',
       strikeDisplay: '',
-      checkoutLabel: 'Monthly Flexibility — $4.99 USD / Month',
-      paypalDescription: 'BellyHaven Blossom Monthly Flexibility',
-      description: 'Billed monthly. Cancel anytime.',
-      anchorNote: '~$47 over a full term.'
+      checkoutLabel: '30-Day PRO Pass — $4.99 USD (No Auto-Debit)',
+      paypalDescription: 'BellyHaven Blossom 30-Day PRO Pass (One-Time)',
+      description: '30 days of full PRO access — one-time payment, zero auto-renewal.',
+      anchorNote: `~$${computeDailyRate('4.99', MONTHLY_DAYS)}/day · ~$44.91 across 9 passes.`
     },
     onetime: {
       id: 'onetime',
       title: 'Full Journey Pass',
-      badge: 'Save ~58% • Most Popular',
+      badge: 'Save 55% • Best Value',
       amount: '19.99',
       currency: 'USD',
+      durationDays: FULL_JOURNEY_DAYS,
+      dailyRate: computeDailyRate('19.99', FULL_JOURNEY_DAYS),
       priceDisplay: '$19.99 One-Time',
-      strikeDisplay: '$47.99',
+      strikeDisplay: '$44.91',
       checkoutLabel: 'Full Journey Pass — $19.99 USD One-Time',
       paypalDescription: 'BellyHaven Blossom Full Journey Pass',
-      description: 'Pay once. Keep forever. Covers all 40 weeks + postpartum recovery. Zero recurring charges.',
-      anchorNote: ''
+      description: `40w Pregnancy + Postpartum · Keep Forever · ~$${computeDailyRate('19.99', FULL_JOURNEY_DAYS)}/day (280 days).`,
+      anchorNote: `~$${computeDailyRate('19.99', FULL_JOURNEY_DAYS)}/day · Pay once, keep forever`
     }
   };
 
@@ -474,6 +490,7 @@
     AI_DAILY_LIMIT,
     PAYPAL_CONFIG,
     PLANS,
+    computeDailyRate,
     isBlossomPro,
     isBlossomUnlocked,
     isUnlocked,

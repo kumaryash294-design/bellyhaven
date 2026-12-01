@@ -1005,6 +1005,7 @@
       <p class="helper-text">All data stays private on this device in local browser storage. Export a backup anytime.</p>
 
       <div class="stack-actions">
+        <button type="button" id="open-onboarding-btn" class="btn care-btn-outline">Personal Setup Quiz &#127800;</button>
         <button type="button" id="export-json-btn" class="btn btn-primary">Download JSON Backup</button>
         <label class="btn btn-secondary file-btn">
           Restore JSON Backup
@@ -1350,9 +1351,9 @@
 
       <ul class="blossom-benefits-list">
         <li><span class="blossom-check" aria-hidden="true">&#10003;</span> All 40 Weeks of Baby Letters Archive, Future Previews &amp; Unlimited Kick History</li>
-        <li><span class="blossom-check" aria-hidden="true">&#10003;</span> Unlimited 24/7 Haven AI Maternity Companion conversations</li>
+        <li><span class="blossom-check" aria-hidden="true">&#10003;</span> Unlimited 24/7 Haven AI Maternity Companion &amp; Full A&#8211;Z US/EU Baby Names</li>
         <li><span class="blossom-check" aria-hidden="true">&#10003;</span> Clinical Doctor Visit PDFs &amp; 1-Page Interactive Birth Plan Exports</li>
-        <li><span class="blossom-check" aria-hidden="true">&#10003;</span> Custom Prenatal Weight Tracker with IOM Trajectory Curve</li>
+        <li><span class="blossom-check" aria-hidden="true">&#10003;</span> Unlimited Private Bump &amp; Ultrasound Vault + Weight/BP Safety Insights</li>
         <li><span class="blossom-check" aria-hidden="true">&#10003;</span> Offline-First Sound Machine (Womb, Pink Noise &amp; 4-7-8 Breath Pacer)</li>
         <li><span class="blossom-check" aria-hidden="true">&#10003;</span> 100% Local Encrypted-at-Rest Browser Privacy &amp; JSON Backups</li>
       </ul>
@@ -1360,33 +1361,41 @@
       <div id="blossom-plan-selector" class="blossom-plan-grid" role="radiogroup" aria-label="Choose BellyHaven Blossom plan">
         <button type="button" id="blossom-plan-monthly" class="blossom-plan-card" data-blossom-plan="monthly" role="radio" aria-checked="false">
           <div class="blossom-plan-top">
-            <span class="blossom-plan-badge blossom-plan-badge-muted">Flexible</span>
-            <span class="blossom-plan-name">Monthly Flexibility</span>
+            <span class="blossom-plan-badge blossom-plan-badge-muted">No Auto-Debit</span>
+            <span class="blossom-plan-name">30-Day PRO Pass</span>
           </div>
-          <div class="blossom-plan-price"><strong>$4.99</strong> <span>/ month</span></div>
-          <p class="blossom-plan-desc">Billed monthly. Cancel anytime. <span class="blossom-plan-anchor">~$47 over a full term.</span></p>
+          <div class="blossom-plan-price"><strong>$4.99</strong> <span>/ 30 days</span></div>
+          <span class="blossom-daily-pill">~$0.17 / day</span>
+          <p class="blossom-plan-desc">One-time 30-day PRO access. Zero recurring traps. <span class="blossom-plan-anchor">$44.91 across 9 passes.</span></p>
         </button>
 
         <button type="button" id="blossom-plan-onetime" class="blossom-plan-card is-selected" data-blossom-plan="onetime" role="radio" aria-checked="true">
           <div class="blossom-plan-top">
-            <span class="blossom-plan-badge blossom-plan-badge-popular">Save ~58% &bull; Most Popular</span>
+            <span class="blossom-plan-badge blossom-plan-badge-popular">Save 55% &bull; Best Value</span>
             <span class="blossom-plan-name">Full Journey Pass</span>
           </div>
           <div class="blossom-plan-price">
-            <s class="blossom-price-strike">$47.99</s>
+            <s class="blossom-price-strike">$44.91</s>
             <strong>$19.99</strong>
-            <span>One-Time</span>
+            <span>One-Time Forever</span>
           </div>
-          <p class="blossom-plan-desc">Pay once. Keep forever. Covers all 40 weeks + postpartum recovery. Zero recurring charges.</p>
+          <span class="blossom-daily-pill is-highlight">~$0.07 / day &bull; 40w + Postpartum</span>
+          <p class="blossom-plan-desc">Pay once. Keep forever. Covers all 40 weeks + postpartum care with zero auto-renewal.</p>
         </button>
       </div>
 
       <div id="blossom-checkout-summary" class="blossom-checkout-summary">
-        Selected: <strong>Full Journey Pass</strong> &mdash; $19.99 USD One-Time
+        Selected: <strong>Full Journey Pass</strong> &mdash; $19.99 USD One-Time (~$0.07/day)
       </div>
 
       <p id="paypal-status-note" class="helper-text paypal-status-note">Loading PayPal, Venmo, Apple/Google Pay &amp; Card checkout...</p>
       <div id="paypal-button-container" class="paypal-button-container"></div>
+
+      <div class="blossom-trust-strip" aria-label="Checkout security and privacy guarantees">
+        <span>&#128274; Encrypted PayPal &amp; Card Checkout</span>
+        <span>&#10003; No Auto-Renewal Trap</span>
+        <span>&#128737;&#65039; 100% On-Device Health Privacy</span>
+      </div>
 
       <button type="button" id="blossom-maybe-later-btn" class="text-btn blossom-dismiss-link">Continue with free tier</button>
     </div>
@@ -1528,6 +1537,124 @@
     </div>
   </div>
 
+  <!-- 5-Step Privacy-First Personal Setup Onboarding Modal -->
+  <div id="onboarding-modal" class="modal-backdrop onboarding-backdrop" role="dialog" aria-modal="true" aria-labelledby="ob-step-title" hidden>
+    <div class="modal-card onboarding-card">
+      <div class="ob-top-bar">
+        <button type="button" id="ob-back-btn" class="icon-btn ob-back-btn" aria-label="Previous step" hidden>&larr;</button>
+        <span id="ob-step-badge" class="ob-brand-badge">Step 1 of 5 &#127800;</span>
+        <button type="button" id="ob-skip-btn" class="text-btn ob-skip-btn">Skip</button>
+      </div>
+      <div class="ob-progress-track" aria-hidden="true">
+        <div id="ob-progress-fill" class="ob-progress-fill" style="width: 20%;"></div>
+      </div>
+
+      <!-- Step 1: Privacy First + Lovely Quote -->
+      <div id="ob-step-1" class="ob-step-pane">
+        <div class="ob-shield-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="58" height="58" fill="none">
+            <path d="M32 6L12 14v16c0 13.5 8.5 24.4 20 28 11.5-3.6 20-14.5 20-28V14L32 6z" fill="#fdebf0" stroke="#C95A78" stroke-width="2.5"/>
+            <path d="M24 32l5.5 5.5L41 25" stroke="#C95A78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 id="ob-step-title" class="ob-title">Privacy First, Always Calm</h2>
+        <blockquote class="ob-quote-card">
+          &ldquo;To carry a child is to carry a quiet universe within &mdash; you deserve a space just as gentle, calm, and fiercely private.&rdquo;
+        </blockquote>
+        <label class="ob-consent-box">
+          <input type="checkbox" id="ob-privacy-checkbox" checked>
+          <span>I agree to 100% on-device health storage (no ads, zero cloud tracking, and zero personal data brokers).</span>
+        </label>
+      </div>
+
+      <!-- Step 2: Your Stage & Name -->
+      <div id="ob-step-2" class="ob-step-pane" hidden>
+        <h2 class="ob-title">Welcome to BellyHaven &#127800;</h2>
+        <blockquote class="ob-quote-card">
+          &ldquo;Every family story begins softly &mdash; share your chapter and name so your companion feels made just for you.&rdquo;
+        </blockquote>
+        <div class="ob-stage-grid" role="group" aria-label="Select your current journey stage">
+          <button type="button" class="ob-choice-card is-selected" data-ob-stage="pregnant">
+            <strong>&#129328; Currently Expecting</strong>
+            <span>Weekly growth, kicks, vitals &amp; birth plan</span>
+          </button>
+          <button type="button" class="ob-choice-card" data-ob-stage="postpartum">
+            <strong>&#128118; Baby Has Arrived</strong>
+            <span>Feeding, diapers &amp; fourth-trimester care</span>
+          </button>
+        </div>
+        <div class="form-row" style="margin-top: 12px;">
+          <label for="ob-name-input">What should we call you? (optional)</label>
+          <input type="text" id="ob-name-input" placeholder="e.g. Sarah or Mama" maxlength="40" autocomplete="given-name">
+        </div>
+      </div>
+
+      <!-- Step 3: Important Date & Reassurance -->
+      <div id="ob-step-3" class="ob-step-pane" hidden>
+        <h2 id="ob-step-3-heading" class="ob-title">When Did Your Journey Begin?</h2>
+        <blockquote class="ob-quote-card">
+          &ldquo;Even a gentle estimate gives your weeks a steady compass &mdash; you can refine any date whenever you wish.&rdquo;
+        </blockquote>
+        <div id="ob-preg-date-fields">
+          <div class="ob-mode-chips" role="group" aria-label="Date calculation method">
+            <button type="button" class="choice-chip is-selected" data-ob-date-mode="lmp">Last Period (LMP)</button>
+            <button type="button" class="choice-chip" data-ob-date-mode="edd">Due Date (EDD)</button>
+          </div>
+          <div class="form-row">
+            <label for="ob-date-input" id="ob-date-label">First Day of Last Period</label>
+            <input type="date" id="ob-date-input">
+          </div>
+        </div>
+        <div id="ob-pp-date-fields" hidden>
+          <div class="form-row">
+            <label for="ob-baby-name-input">Baby's Name (optional)</label>
+            <input type="text" id="ob-baby-name-input" placeholder="e.g. Amelia or Leo" maxlength="40">
+          </div>
+          <div class="form-row">
+            <label for="ob-birth-date-input">Baby's Birth Date</label>
+            <input type="date" id="ob-birth-date-input">
+          </div>
+        </div>
+        <div id="ob-date-preview-pill" class="ob-reassure-pill">
+          &#10024; Best estimate is welcome &mdash; not sure of the exact day? Enter a close guess and update anytime in Date Setup.
+        </div>
+      </div>
+
+      <!-- Step 4: Journey Experience & Age Group -->
+      <div id="ob-step-4" class="ob-step-pane" hidden>
+        <h2 class="ob-title">A Little About Your Rhythm</h2>
+        <blockquote class="ob-quote-card">
+          &ldquo;You do not need every answer today &mdash; take each week one steady, loving breath at a time.&rdquo;
+        </blockquote>
+        <span class="field-label">Pregnancy &amp; Parenting Experience</span>
+        <div class="ob-inline-chips" role="group" aria-label="Experience level">
+          <button type="button" class="choice-chip is-selected" data-ob-journey="first">First-Time Mom</button>
+          <button type="button" class="choice-chip" data-ob-journey="experienced">Experienced Mom</button>
+        </div>
+        <span class="field-label" style="margin-top: 12px;">Age Range (optional)</span>
+        <div class="ob-inline-chips" role="group" aria-label="Age group">
+          <button type="button" class="choice-chip" data-ob-age="under25">Under 25</button>
+          <button type="button" class="choice-chip is-selected" data-ob-age="26-34">26&ndash;34</button>
+          <button type="button" class="choice-chip" data-ob-age="35+">35+</button>
+          <button type="button" class="choice-chip" data-ob-age="skip">Prefer not to say</button>
+        </div>
+      </div>
+
+      <!-- Step 5: Priorities + Lovely Finishing Quote -->
+      <div id="ob-step-5" class="ob-step-pane" hidden>
+        <h2 class="ob-title">What Matters Most to You?</h2>
+        <div id="ob-goals-group" class="ob-goals-grid" role="group" aria-label="Select your main wellness goals"></div>
+        <blockquote class="ob-quote-card is-warm">
+          &ldquo;Tiny heartbeats, quiet mornings, brave beginnings &mdash; may every milestone remind you how wonderfully you are doing.&rdquo;
+        </blockquote>
+      </div>
+
+      <div class="ob-footer-actions">
+        <button type="button" id="ob-next-btn" class="btn btn-primary btn-lg">Accept &amp; Continue &rarr;</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 4-Digit App Privacy PIN Lock Screen -->
   <div id="pin-lock-overlay" class="pin-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="pin-lock-title" hidden>
     <div class="pin-lock-card">
@@ -1598,6 +1725,7 @@
   <script src="./js/postpartum.js"></script>
   <script src="./js/baby-names-data.js"></script>
   <script src="./js/haven-vault.js"></script>
+  <script src="./js/onboarding.js"></script>
   <script src="./js/blossom-paywall.js"></script>
   <script src="./js/app.js"></script>
   <script>
