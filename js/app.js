@@ -4003,14 +4003,19 @@
     return card;
   }
 
+  function formatBabyNameCat(category) {
+    if (category === 'girl') return '👧 Girl';
+    if (category === 'boy') return '👦 Boy';
+    return 'Neutral';
+  }
+
   function buildDirectoryRow(entry, savedMap, isTeaser = false) {
     const row = createEl('div', `history-item bname-dir-item${isTeaser ? ' bname-teaser-row' : ''}`);
     const main = createEl('div', 'history-item-main');
     const head = createEl('div', 'bname-dir-head');
     head.appendChild(createEl('span', 'history-item-title', entry.name));
 
-    const catText = entry.category === 'girl' ? 'Girl' : entry.category === 'boy' ? 'Boy' : 'Neutral';
-    const catPill = createEl('span', `bname-cat-pill is-${entry.category}`, catText);
+    const catPill = createEl('span', `bname-cat-pill is-${entry.category}`, formatBabyNameCat(entry.category));
     head.appendChild(catPill);
     if (entry.origin && !isTeaser) {
       head.appendChild(createEl('span', 'bname-origin-tag', entry.origin));
@@ -4180,8 +4185,7 @@
     filtered.forEach((item) => {
       const row = createEl('div', 'history-item');
       const main = createEl('div', 'history-item-main');
-      const catLabel = item.category === 'girl' ? 'Girl' : item.category === 'boy' ? 'Boy' : 'Neutral';
-      main.appendChild(createEl('div', 'history-item-title', `${item.name} · ${catLabel}`));
+      main.appendChild(createEl('div', 'history-item-title', `${item.name} · ${formatBabyNameCat(item.category)}`));
       if (item.meaning) {
         main.appendChild(createEl('div', 'history-item-meta', item.meaning));
       }
