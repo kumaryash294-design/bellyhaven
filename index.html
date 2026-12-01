@@ -105,6 +105,91 @@
           <p class="progress-greeting-sub">Your calm, private companion &mdash; stored only on this device.</p>
         </div>
 
+        <!-- Postpartum & Newborn Mode Shell (Replaces pregnancy cards cleanly when active) -->
+        <div id="postpartum-shell" class="postpartum-shell" hidden>
+          <div id="postpartum-dashboard-card" class="card postpartum-hero-card">
+            <div class="card-header-row">
+              <div>
+                <span class="eyebrow">Fourth Trimester &amp; Newborn Care</span>
+                <h2 id="postpartum-hero-title">Baby Is Here &#127800;</h2>
+              </div>
+              <button type="button" id="exit-postpartum-btn" class="chip-btn">Pregnancy View</button>
+            </div>
+
+            <div class="postpartum-setup-strip">
+              <div class="form-grid-2">
+                <div class="form-row" style="margin-bottom: 0;">
+                  <label for="postpartum-baby-name">Baby&#8217;s Name (optional)</label>
+                  <input type="text" id="postpartum-baby-name" placeholder="e.g. Leo" maxlength="40">
+                </div>
+                <div class="form-row" style="margin-bottom: 0;">
+                  <label for="postpartum-birth-date">Birth Date</label>
+                  <input type="date" id="postpartum-birth-date">
+                </div>
+              </div>
+              <div class="postpartum-age-row">
+                <span id="postpartum-age-pill" class="care-pill">Set birth date</span>
+                <span id="postpartum-guide-title" class="postpartum-guide-title"></span>
+              </div>
+              <p id="postpartum-guide-tip" class="helper-text" style="margin: 4px 0 0;"></p>
+            </div>
+          </div>
+
+          <div id="postpartum-tracker-card" class="card postpartum-tracker-card">
+            <div class="card-header-row">
+              <h3>Feeding, Diapers &amp; Recovery</h3>
+              <span id="postpartum-today-pill" class="care-pill care-pill-subtle">0 feeds &middot; 0 diapers</span>
+            </div>
+
+            <div class="postpartum-subblock">
+              <div class="card-header-row" style="margin-bottom: 8px;">
+                <span class="field-label" style="margin: 0;">Feeding Timer</span>
+                <strong id="pp-feed-timer-display" class="pp-feed-timer tabular">00:00</strong>
+              </div>
+              <div class="pp-feed-btn-row">
+                <button type="button" id="pp-feed-left-btn" class="btn care-btn-outline btn-sm">Start Left</button>
+                <button type="button" id="pp-feed-right-btn" class="btn care-btn-outline btn-sm">Start Right</button>
+                <button type="button" id="pp-feed-stop-btn" class="btn btn-primary btn-sm" disabled>Save Feed</button>
+              </div>
+              <form id="pp-bottle-form" class="custom-vitamin-form">
+                <label for="pp-bottle-ml-input" class="sr-only">Bottle feed amount in ml</label>
+                <input type="number" id="pp-bottle-ml-input" min="5" max="400" step="5" placeholder="Bottle amount (ml), e.g. 60">
+                <button type="submit" id="pp-bottle-add-btn" class="btn btn-secondary btn-sm" style="width: auto; white-space: nowrap;">+ Bottle</button>
+              </form>
+            </div>
+
+            <div class="postpartum-subblock">
+              <div class="card-header-row" style="margin-bottom: 8px;">
+                <span class="field-label" style="margin: 0;">Newborn Diapers Today</span>
+                <span id="pp-diaper-summary" class="wellness-date-note">0 Wet &middot; 0 Dirty</span>
+              </div>
+              <div class="pp-feed-btn-row">
+                <button type="button" id="pp-diaper-wet-btn" class="btn btn-secondary btn-sm">+ Wet &#128167;</button>
+                <button type="button" id="pp-diaper-dirty-btn" class="btn btn-secondary btn-sm">+ Dirty &#128169;</button>
+                <button type="button" id="pp-diaper-both-btn" class="btn btn-ghost btn-sm">+ Both</button>
+              </div>
+            </div>
+
+            <div class="postpartum-subblock" style="margin-bottom: 0;">
+              <span class="field-label">Mom Recovery &amp; Mood Check-In</span>
+              <div id="pp-recovery-mood-group" class="chip-group" role="group" aria-label="Postpartum mood" style="margin-bottom: 8px;">
+                <button type="button" class="choice-chip" data-pp-mood="Rested">Rested</button>
+                <button type="button" class="choice-chip" data-pp-mood="Sore">Sore</button>
+                <button type="button" class="choice-chip" data-pp-mood="Exhausted">Exhausted</button>
+                <button type="button" class="choice-chip" data-pp-mood="Overwhelmed">Overwhelmed</button>
+                <button type="button" class="choice-chip" data-pp-mood="Joyful">Joyful</button>
+              </div>
+              <form id="pp-checkin-form" class="custom-vitamin-form" style="margin-top: 0;">
+                <label for="pp-recovery-note" class="sr-only">Postpartum recovery note</label>
+                <input type="text" id="pp-recovery-note" maxlength="200" placeholder="Recovery note (healing, sleep, questions)...">
+                <button type="submit" id="pp-save-checkin-btn" class="btn btn-primary btn-sm" style="width: auto; white-space: nowrap;">Save</button>
+              </form>
+            </div>
+
+            <div id="pp-recent-log" class="history-list" style="margin-top: 12px;"></div>
+          </div>
+        </div>
+
         <!-- Dashboard Hero + Baby Size Card (Displayed ABOVE Details once saved) -->
         <div id="progress-dashboard-card" class="card dashboard-card" hidden>
           <div class="card-header-row">
@@ -298,6 +383,7 @@
         <div class="card" id="date-setup-card">
           <div class="card-header-row">
             <h2>Date Setup</h2>
+            <button type="button" id="enter-postpartum-btn" class="chip-btn">Baby Is Here &#127800;</button>
           </div>
 
           <div class="segmented-control" role="group" aria-label="Date calculation method">
@@ -366,20 +452,39 @@
           </div>
         </div>
 
-        <!-- Luxury Comfort & Partner Tools Card -->
+        <!-- Luxury Comfort & Compact Toolkit Card (Zero-clutter 2x2 launcher) -->
         <div id="luxury-tools-card" class="card luxury-tools-card">
           <div class="card-header-row">
             <div>
-              <span class="eyebrow">Calm &amp; Connection</span>
-              <h3>Haven Studio &amp; Partner Share</h3>
+              <span class="eyebrow">Private Boutique Toolkit</span>
+              <h3>Haven Studio &amp; Tools</h3>
             </div>
             <span id="dashboard-sound-status" class="care-pill care-pill-subtle">Offline Audio</span>
           </div>
-          <p class="helper-text">Relax with synthetic womb sounds, 4-7-8 breathing, or send baby's latest milestone update.</p>
-          <div class="luxury-tools-grid">
-            <button type="button" id="open-sound-machine-btn" class="btn care-btn-outline">Haven Sound Machine</button>
-            <button type="button" id="open-partner-share-btn" class="btn care-btn-rose">Share Update with Partner &#128140;</button>
+          <p class="helper-text">Soothing sounds, safe food/medicine search, private bump photos, and baby name notes.</p>
+          <div class="toolkit-grid">
+            <button type="button" id="open-sound-machine-btn" class="toolkit-tile">
+              <span class="toolkit-icon" aria-hidden="true">&#127925;</span>
+              <strong>Sound Machine</strong>
+              <span>Womb &amp; 4-7-8 breath</span>
+            </button>
+            <button type="button" id="open-safety-guide-btn" class="toolkit-tile">
+              <span class="toolkit-icon" aria-hidden="true">&#129367;</span>
+              <strong>Safety Guide</strong>
+              <span>Foods, teas &amp; meds</span>
+            </button>
+            <button type="button" id="open-photo-vault-btn" class="toolkit-tile">
+              <span class="toolkit-icon" aria-hidden="true">&#128248;</span>
+              <strong>Bump Vault</strong>
+              <span id="photo-vault-tile-count">Private local photos</span>
+            </button>
+            <button type="button" id="open-baby-names-btn" class="toolkit-tile">
+              <span class="toolkit-icon" aria-hidden="true">&#128118;</span>
+              <strong>Baby Names</strong>
+              <span id="baby-names-tile-count">Shortlist &amp; meanings</span>
+            </button>
           </div>
+          <button type="button" id="open-partner-share-btn" class="btn care-btn-rose" style="margin-top: 10px;">Share Update with Partner &#128140;</button>
         </div>
 
         <div class="disclaimer-box">
@@ -591,12 +696,12 @@
           </form>
         </div>
 
-        <!-- ACOG-Standard Maternal Weight Trajectory Card -->
+        <!-- ACOG-Standard Maternal Weight & Blood Pressure Trajectory Card -->
         <div id="weight-tracker-card" class="card weight-tracker-card">
           <div class="card-header-row">
             <div>
               <span class="eyebrow">ACOG Clinical Trajectory</span>
-              <h3>Maternal Weight Tracker</h3>
+              <h3 id="vitals-card-heading">Maternal Weight Tracker</h3>
             </div>
             <div id="weight-unit-group" class="weight-unit-toggle" role="group" aria-label="Weight tracker units">
               <button type="button" class="unit-btn is-active" data-weight-unit="kg">kg / cm</button>
@@ -604,30 +709,58 @@
             </div>
           </div>
 
-          <div class="form-grid-2 weight-inputs-grid">
-            <div class="form-row">
-              <label for="pre-pregnancy-weight" id="pre-weight-label">Pre-Pregnancy Weight (kg)</label>
-              <input type="number" id="pre-pregnancy-weight" step="0.1" min="25" max="550" placeholder="e.g. 60">
+          <div id="vitals-chart-toggle" class="segmented-control vitals-chart-toggle" role="group" aria-label="Clinical chart view">
+            <button type="button" class="segment-btn is-active" data-vitals-tab="weight">Weight Gain</button>
+            <button type="button" class="segment-btn" data-vitals-tab="bp">Blood Pressure</button>
+          </div>
+
+          <div id="weight-chart-panel">
+            <div class="form-grid-2 weight-inputs-grid">
+              <div class="form-row">
+                <label for="pre-pregnancy-weight" id="pre-weight-label">Pre-Pregnancy Weight (kg)</label>
+                <input type="number" id="pre-pregnancy-weight" step="0.1" min="25" max="550" placeholder="e.g. 60">
+              </div>
+              <div class="form-row">
+                <label for="maternal-height" id="height-label">Height (cm)</label>
+                <input type="number" id="maternal-height" step="0.5" min="36" max="250" placeholder="e.g. 165">
+              </div>
             </div>
-            <div class="form-row">
-              <label for="maternal-height" id="height-label">Height (cm)</label>
-              <input type="number" id="maternal-height" step="0.5" min="36" max="250" placeholder="e.g. 165">
+
+            <div class="bmi-summary-strip">
+              <span id="bmi-result-pill" class="care-pill care-pill-subtle">BMI: Enter baseline</span>
+              <span id="acog-range-summary" class="bmi-range-text">Healthy 40-week gain band updates automatically</span>
             </div>
+
+            <div id="weight-chart-container" class="weight-chart-wrap"></div>
+
+            <div class="weight-legend" aria-hidden="true">
+              <span class="legend-item"><i class="legend-swatch legend-band"></i> ACOG Healthy Range</span>
+              <span class="legend-item"><i class="legend-swatch legend-line"></i> Logged Weight</span>
+            </div>
+
+            <p id="weight-trajectory-note" class="helper-text" style="margin: 8px 0 0;"></p>
           </div>
 
-          <div class="bmi-summary-strip">
-            <span id="bmi-result-pill" class="care-pill care-pill-subtle">BMI: Enter baseline</span>
-            <span id="acog-range-summary" class="bmi-range-text">Healthy 40-week gain band updates automatically</span>
+          <div id="bp-chart-panel" hidden>
+            <div class="bmi-summary-strip">
+              <span id="bp-status-pill" class="care-pill care-pill-subtle">BP: Log in Check-In</span>
+              <span id="bp-peak-summary" class="bmi-range-text">Healthy threshold &lt; 140/90 mmHg</span>
+            </div>
+
+            <div id="bp-alert-banner" class="bp-alert-banner" role="alert" hidden>
+              <p id="bp-alert-text"></p>
+              <button type="button" id="bp-call-doctor-btn" class="btn btn-danger btn-sm" style="width: auto;">Call Care Team</button>
+            </div>
+
+            <div id="bp-chart-container" class="weight-chart-wrap"></div>
+
+            <div class="weight-legend" aria-hidden="true">
+              <span class="legend-item"><i class="legend-swatch bp-swatch-sys"></i> Systolic (Top)</span>
+              <span class="legend-item"><i class="legend-swatch bp-swatch-dia"></i> Diastolic (Bottom)</span>
+            </div>
+
+            <p id="bp-trajectory-note" class="helper-text" style="margin: 8px 0 0;"></p>
           </div>
-
-          <div id="weight-chart-container" class="weight-chart-wrap"></div>
-
-          <div class="weight-legend" aria-hidden="true">
-            <span class="legend-item"><i class="legend-swatch legend-band"></i> ACOG Healthy Range</span>
-            <span class="legend-item"><i class="legend-swatch legend-line"></i> Logged Weight</span>
-          </div>
-
-          <p id="weight-trajectory-note" class="helper-text" style="margin: 8px 0 0;"></p>
         </div>
 
         <div class="card">
@@ -737,6 +870,7 @@
           <div id="doula-quick-prompts" class="quick-prompts" aria-label="Quick pregnancy questions">
             <button type="button" id="qp-baby-size" class="quick-prompt-chip" data-prompt-type="baby-size">🥑 Is my baby's size normal for my week?</button>
             <button type="button" id="qp-food-safety" class="quick-prompt-chip" data-prompt-type="food-safety">🧀 Food safety check</button>
+            <button type="button" id="qp-safety-guide" class="quick-prompt-chip">&#129367; Open Safety Guide</button>
             <button type="button" id="qp-sleep-pos" class="quick-prompt-chip" data-prompt-type="sleep-pos">💤 Best sleep positions</button>
             <button type="button" id="qp-ob-questions" class="quick-prompt-chip" data-prompt-type="ob-questions">📋 Doctor visit prep</button>
           </div>
@@ -848,6 +982,20 @@
         <div class="btn-group">
           <input type="tel" id="settings-doctor-phone" placeholder="e.g. +1 555-0199" maxlength="30">
           <button type="button" id="save-doctor-phone-btn" class="btn btn-secondary" style="width: auto; white-space: nowrap;">Save</button>
+        </div>
+      </div>
+
+      <div id="settings-pin-card" class="settings-pin-card">
+        <div class="card-header-row" style="margin-bottom: 6px;">
+          <strong style="font-size: 13.5px; color: #3d354b;">4-Digit Privacy Screen Lock</strong>
+          <span id="pin-status-pill" class="care-pill care-pill-subtle">Off</span>
+        </div>
+        <p class="helper-text" style="margin: 0 0 8px;">Blur sensitive health data and require a 4-digit PIN whenever BellyHaven opens on this device.</p>
+        <div class="btn-group">
+          <input type="password" id="settings-pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4-digit PIN">
+          <button type="button" id="save-pin-btn" class="btn btn-secondary btn-sm" style="width: auto; white-space: nowrap;">Set PIN</button>
+          <button type="button" id="lock-app-now-btn" class="btn btn-ghost btn-sm" style="width: auto; white-space: nowrap;" hidden>Lock</button>
+          <button type="button" id="remove-pin-btn" class="btn btn-danger-outline btn-sm" style="width: auto; white-space: nowrap;" hidden>Disable</button>
         </div>
       </div>
 
@@ -1243,6 +1391,152 @@
     </div>
   </div>
 
+  <!-- Offline Maternal Safety Guide Modal -->
+  <div id="safety-guide-modal" class="modal-backdrop care-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="safety-guide-title" hidden>
+    <div class="modal-card care-sheet-card">
+      <div class="care-sheet-header">
+        <div class="card-header-row" style="margin-bottom: 8px;">
+          <div>
+            <span class="eyebrow">100% Offline Clinical Quick Lookup</span>
+            <h2 id="safety-guide-title">Safe Food, Drinks &amp; Meds</h2>
+          </div>
+          <button type="button" id="close-safety-guide-btn" class="icon-btn" aria-label="Close Safety Guide">&times;</button>
+        </div>
+        <div class="safety-search-wrap">
+          <label for="safety-search-input" class="sr-only">Search foods, teas, or medications</label>
+          <input type="search" id="safety-search-input" placeholder="Search papaya, coffee, paneer, paracetamol, retinol...">
+        </div>
+        <div id="safety-filter-group" class="chip-group" role="group" aria-label="Filter safety category" style="margin-top: 8px;">
+          <button type="button" class="choice-chip is-selected" data-safety-cat="all">All</button>
+          <button type="button" class="choice-chip" data-safety-cat="food">Foods</button>
+          <button type="button" class="choice-chip" data-safety-cat="drinks">Drinks &amp; Tea</button>
+          <button type="button" class="choice-chip" data-safety-cat="meds">Meds &amp; Care</button>
+        </div>
+      </div>
+      <div class="care-sheet-body">
+        <div id="safety-results-list" class="safety-results-list"></div>
+        <p class="care-disclaimer">General educational summary only — always confirm personal prescriptions and allergies with your OB-GYN.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Private Bump & Ultrasound Photo Vault Modal -->
+  <div id="photo-vault-modal" class="modal-backdrop care-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="photo-vault-title" hidden>
+    <div class="modal-card care-sheet-card">
+      <div class="care-sheet-header">
+        <div class="card-header-row" style="margin-bottom: 6px;">
+          <div>
+            <span class="eyebrow">Encrypted IndexedDB &middot; Zero Cloud Uploads</span>
+            <h2 id="photo-vault-title">Private Bump &amp; Scan Vault</h2>
+          </div>
+          <button type="button" id="close-photo-vault-btn" class="icon-btn" aria-label="Close Bump Vault">&times;</button>
+        </div>
+        <p id="photo-vault-limit-note" class="helper-text" style="margin: 0;">Stored strictly on this device. Free includes 3 photos; Blossom PRO unlocks unlimited keepsakes.</p>
+      </div>
+      <div class="care-sheet-body">
+        <form id="photo-vault-form" class="card care-subcard" style="margin-bottom: 12px;">
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="vault-photo-week">Pregnancy Week</label>
+              <input type="number" id="vault-photo-week" min="4" max="42" value="16">
+            </div>
+            <div class="form-row">
+              <label for="vault-photo-tag">Photo Type</label>
+              <select id="vault-photo-tag">
+                <option value="bump">Weekly Bump</option>
+                <option value="ultrasound">Ultrasound Scan</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="vault-photo-caption">Memory Caption (optional)</label>
+            <input type="text" id="vault-photo-caption" maxlength="100" placeholder="e.g. First baby flutter week!">
+          </div>
+          <label class="btn care-btn-rose file-btn">
+            &#128247; Choose / Capture Photo
+            <input type="file" id="vault-photo-input" accept="image/*" hidden>
+          </label>
+        </form>
+        <div id="photo-vault-grid" class="photo-vault-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Baby Name Shortlist Pad Modal -->
+  <div id="baby-names-modal" class="modal-backdrop care-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="baby-names-title" hidden>
+    <div class="modal-card care-sheet-card">
+      <div class="care-sheet-header">
+        <div class="card-header-row" style="margin-bottom: 6px;">
+          <div>
+            <span class="eyebrow">Calm &amp; Connection</span>
+            <h2 id="baby-names-title">Baby Name Shortlist &#128118;</h2>
+          </div>
+          <button type="button" id="close-baby-names-btn" class="icon-btn" aria-label="Close Baby Names">&times;</button>
+        </div>
+        <div id="baby-names-filter-group" class="chip-group" role="group" aria-label="Filter baby names">
+          <button type="button" class="choice-chip is-selected" data-name-filter="all">All</button>
+          <button type="button" class="choice-chip" data-name-filter="favorites">&#10084;&#65039; Favorites</button>
+          <button type="button" class="choice-chip" data-name-filter="girl">Girl</button>
+          <button type="button" class="choice-chip" data-name-filter="boy">Boy</button>
+          <button type="button" class="choice-chip" data-name-filter="neutral">Neutral</button>
+        </div>
+      </div>
+      <div class="care-sheet-body">
+        <form id="baby-names-form" class="card care-subcard" style="margin-bottom: 12px;">
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="baby-name-input">Name</label>
+              <input type="text" id="baby-name-input" maxlength="40" placeholder="e.g. Aria" required>
+            </div>
+            <div class="form-row">
+              <label for="baby-name-category">Category</label>
+              <select id="baby-name-category">
+                <option value="neutral">Neutral</option>
+                <option value="girl">Girl</option>
+                <option value="boy">Boy</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="baby-name-meaning">Meaning or Note (optional)</label>
+            <input type="text" id="baby-name-meaning" maxlength="120" placeholder="e.g. Melody / Noble">
+          </div>
+          <div class="btn-group">
+            <button type="submit" class="btn care-btn-rose">Add to Shortlist</button>
+            <button type="button" id="share-baby-names-btn" class="btn care-btn-outline">Share Favorites</button>
+          </div>
+        </form>
+        <div id="baby-names-list" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4-Digit App Privacy PIN Lock Screen -->
+  <div id="pin-lock-overlay" class="pin-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="pin-lock-title" hidden>
+    <div class="pin-lock-card">
+      <div class="pin-lock-badge">&#128274; Private Vault Locked</div>
+      <h2 id="pin-lock-title">Enter Your 4-Digit PIN</h2>
+      <p id="pin-lock-error" class="pin-lock-sub">BellyHaven keeps your pregnancy notes private on this device.</p>
+      <div id="pin-dots-display" class="pin-dots-display" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div id="pin-keypad" class="pin-keypad">
+        <button type="button" class="pin-key" data-pin-digit="1">1</button>
+        <button type="button" class="pin-key" data-pin-digit="2">2</button>
+        <button type="button" class="pin-key" data-pin-digit="3">3</button>
+        <button type="button" class="pin-key" data-pin-digit="4">4</button>
+        <button type="button" class="pin-key" data-pin-digit="5">5</button>
+        <button type="button" class="pin-key" data-pin-digit="6">6</button>
+        <button type="button" class="pin-key" data-pin-digit="7">7</button>
+        <button type="button" class="pin-key" data-pin-digit="8">8</button>
+        <button type="button" class="pin-key" data-pin-digit="9">9</button>
+        <button type="button" class="pin-key pin-key-muted" data-pin-action="clear">Clear</button>
+        <button type="button" class="pin-key" data-pin-digit="0">0</button>
+        <button type="button" class="pin-key pin-key-muted" data-pin-action="back">&larr;</button>
+      </div>
+    </div>
+  </div>
+
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
   <!-- Printable Clinical Doctor Report & Birth Plan (rendered for @media print / PDF export) -->
@@ -1282,6 +1576,10 @@
   <script src="./js/weight-tracker.js"></script>
   <script src="./js/birth-plan.js"></script>
   <script src="./js/prenatal-tools.js"></script>
+  <script src="./js/bp-tracker.js"></script>
+  <script src="./js/safety-guide.js"></script>
+  <script src="./js/postpartum.js"></script>
+  <script src="./js/haven-vault.js"></script>
   <script src="./js/blossom-paywall.js"></script>
   <script src="./js/app.js"></script>
   <script>

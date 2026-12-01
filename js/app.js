@@ -1,4 +1,4 @@
-(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools) {
+(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod) {
   'use strict';
 
   const RING_RADIUS = 56;
@@ -39,6 +39,18 @@
   let scansState = prenatalTools ? prenatalTools.loadScansState() : {};
   let activeScanFilter = 'all';
   const expandedScanEditors = new Set();
+  let ppState = postpartumMod
+    ? postpartumMod.loadPostpartumState()
+    : { enabled: false, birthDateIso: '', babyName: '', activeFeed: null, feeds: [], diapers: [], checkins: [] };
+  let babyNamesList = vaultMod ? vaultMod.loadBabyNames() : [];
+  let vaultPhotosCache = [];
+  let activeVitalsTab = 'weight';
+  let activeSafetyCategory = 'all';
+  let activeNameFilter = 'all';
+  let selectedPpMood = '';
+  let enteredPinBuffer = '';
+  const PHOTO_VAULT_PAYWALL_MSG =
+    'Unlock unlimited private Bump & Ultrasound Vault storage with BellyHaven Blossom PRO.';
   const soundEngine = soundMod ? soundMod.createSoundEngine() : null;
   const speechReader = babyNotesMod ? babyNotesMod.createSpeechReader() : null;
   let confettiAnimationId = null;
@@ -254,6 +266,87 @@
     dom.apptTime = $('appt-time');
     dom.apptNotes = $('appt-notes');
     dom.appointmentsList = $('appointments-list');
+
+    // Postpartum Shell & Trackers
+    dom.postpartumShell = $('postpartum-shell');
+    dom.enterPostpartumBtn = $('enter-postpartum-btn');
+    dom.exitPostpartumBtn = $('exit-postpartum-btn');
+    dom.postpartumHeroTitle = $('postpartum-hero-title');
+    dom.postpartumBabyName = $('postpartum-baby-name');
+    dom.postpartumBirthDate = $('postpartum-birth-date');
+    dom.postpartumAgePill = $('postpartum-age-pill');
+    dom.postpartumGuideTitle = $('postpartum-guide-title');
+    dom.postpartumGuideTip = $('postpartum-guide-tip');
+    dom.postpartumTodayPill = $('postpartum-today-pill');
+    dom.ppFeedTimerDisplay = $('pp-feed-timer-display');
+    dom.ppFeedLeftBtn = $('pp-feed-left-btn');
+    dom.ppFeedRightBtn = $('pp-feed-right-btn');
+    dom.ppFeedStopBtn = $('pp-feed-stop-btn');
+    dom.ppBottleForm = $('pp-bottle-form');
+    dom.ppBottleMlInput = $('pp-bottle-ml-input');
+    dom.ppDiaperSummary = $('pp-diaper-summary');
+    dom.ppDiaperWetBtn = $('pp-diaper-wet-btn');
+    dom.ppDiaperDirtyBtn = $('pp-diaper-dirty-btn');
+    dom.ppDiaperBothBtn = $('pp-diaper-both-btn');
+    dom.ppRecoveryMoodGroup = $('pp-recovery-mood-group');
+    dom.ppCheckinForm = $('pp-checkin-form');
+    dom.ppRecoveryNote = $('pp-recovery-note');
+    dom.ppRecentLog = $('pp-recent-log');
+
+    // Blood Pressure Chart & Vitals Tab Toggle
+    dom.vitalsChartToggle = $('vitals-chart-toggle');
+    dom.vitalsCardHeading = $('vitals-card-heading');
+    dom.weightChartPanel = $('weight-chart-panel');
+    dom.bpChartPanel = $('bp-chart-panel');
+    dom.bpStatusPill = $('bp-status-pill');
+    dom.bpPeakSummary = $('bp-peak-summary');
+    dom.bpAlertBanner = $('bp-alert-banner');
+    dom.bpAlertText = $('bp-alert-text');
+    dom.bpCallDoctorBtn = $('bp-call-doctor-btn');
+    dom.bpChartContainer = $('bp-chart-container');
+    dom.bpTrajectoryNote = $('bp-trajectory-note');
+
+    // Toolkit Launchers & Modals (Safety Guide, Bump Vault, Baby Names, Privacy PIN)
+    dom.openSafetyGuideBtn = $('open-safety-guide-btn');
+    dom.qpSafetyGuide = $('qp-safety-guide');
+    dom.safetyGuideModal = $('safety-guide-modal');
+    dom.closeSafetyGuideBtn = $('close-safety-guide-btn');
+    dom.safetySearchInput = $('safety-search-input');
+    dom.safetyFilterGroup = $('safety-filter-group');
+    dom.safetyResultsList = $('safety-results-list');
+
+    dom.openPhotoVaultBtn = $('open-photo-vault-btn');
+    dom.photoVaultTileCount = $('photo-vault-tile-count');
+    dom.photoVaultModal = $('photo-vault-modal');
+    dom.closePhotoVaultBtn = $('close-photo-vault-btn');
+    dom.photoVaultLimitNote = $('photo-vault-limit-note');
+    dom.vaultPhotoWeek = $('vault-photo-week');
+    dom.vaultPhotoTag = $('vault-photo-tag');
+    dom.vaultPhotoCaption = $('vault-photo-caption');
+    dom.vaultPhotoInput = $('vault-photo-input');
+    dom.photoVaultGrid = $('photo-vault-grid');
+
+    dom.openBabyNamesBtn = $('open-baby-names-btn');
+    dom.babyNamesTileCount = $('baby-names-tile-count');
+    dom.babyNamesModal = $('baby-names-modal');
+    dom.closeBabyNamesBtn = $('close-baby-names-btn');
+    dom.babyNamesFilterGroup = $('baby-names-filter-group');
+    dom.babyNamesForm = $('baby-names-form');
+    dom.babyNameInput = $('baby-name-input');
+    dom.babyNameCategory = $('baby-name-category');
+    dom.babyNameMeaning = $('baby-name-meaning');
+    dom.shareBabyNamesBtn = $('share-baby-names-btn');
+    dom.babyNamesList = $('baby-names-list');
+
+    dom.pinStatusPill = $('pin-status-pill');
+    dom.settingsPinInput = $('settings-pin-input');
+    dom.savePinBtn = $('save-pin-btn');
+    dom.lockAppNowBtn = $('lock-app-now-btn');
+    dom.removePinBtn = $('remove-pin-btn');
+    dom.pinLockOverlay = $('pin-lock-overlay');
+    dom.pinLockError = $('pin-lock-error');
+    dom.pinDotsDisplay = $('pin-dots-display');
+    dom.pinKeypad = $('pin-keypad');
 
     // AI Doula Companion
     dom.doulaModeBadge = $('doula-mode-badge');
@@ -659,6 +752,33 @@
     dom.cycleLengthInput.value = normalizedCycle;
     renderGreetingBanner();
     syncUserNameInputs();
+
+    if (ppState && ppState.enabled) {
+      dom.progressDashboardCard.hidden = true;
+      dom.milestoneCard.hidden = true;
+      if (dom.babyNoteCard) dom.babyNoteCard.hidden = true;
+      dom.progressResults.hidden = true;
+      if (dom.dateSetupCard) dom.dateSetupCard.hidden = true;
+      if (dom.postpartumShell) dom.postpartumShell.hidden = false;
+      if (speechReader && speechReader.isSpeaking()) {
+        speechReader.stop();
+        setBabyNoteListenState('idle');
+      }
+      const ppAge = postpartumMod
+        ? postpartumMod.computePostpartumAge(ppState.birthDateIso)
+        : { valid: false, ageLabel: 'Postpartum' };
+      dom.headerStageBadge.textContent = ppAge.valid ? ppAge.ageLabel : 'Postpartum';
+      renderPostpartumMode();
+      renderWeightTracker();
+      renderBpTracker();
+      renderDailyWellness();
+      renderPrenatalScans();
+      return;
+    }
+
+    if (dom.postpartumShell) dom.postpartumShell.hidden = true;
+    if (dom.dateSetupCard) dom.dateSetupCard.hidden = false;
+
     const stats = getCurrentStats();
 
     if (!stats || !stats.valid) {
@@ -1160,6 +1280,7 @@
         persist();
         renderJournalEntries();
         renderWeightTracker();
+        renderBpTracker();
       });
 
       item.appendChild(main);
@@ -1839,7 +1960,19 @@
 
     renderJournalEntries();
     renderWeightTracker();
+    renderBpTracker();
     renderDoulaContextAndPrompts();
+    if (bpTrackerMod && bp) {
+      const parsedBp = bpTrackerMod.parseBpReading(bp);
+      if (parsedBp) {
+        const cls = bpTrackerMod.classifyBpReading(parsedBp.systolic, parsedBp.diastolic);
+        if (cls.level === 'high' || cls.level === 'severe') {
+          switchVitalsChartTab('bp');
+          showToast('Elevated BP logged (≥140/90) — review warning & contact OB-GYN');
+          return;
+        }
+      }
+    }
     showToast('Check-in saved');
   }
 
@@ -3456,12 +3589,15 @@
 
   function ensureLiveTicker() {
     const needsTick =
-      Boolean(state.kicks.activeSession) || Number.isFinite(state.contractions.activeStartMs);
+      Boolean(state.kicks.activeSession) ||
+      Number.isFinite(state.contractions.activeStartMs) ||
+      Boolean(ppState && ppState.activeFeed);
 
     if (needsTick && timerIntervalId === null) {
       timerIntervalId = setInterval(() => {
         if (state.kicks.activeSession) renderKickSession();
         if (Number.isFinite(state.contractions.activeStartMs)) renderContractionTimer();
+        if (ppState && ppState.activeFeed) renderPostpartumFeedTimer();
       }, 1000);
     } else if (!needsTick && timerIntervalId !== null) {
       clearInterval(timerIntervalId);
@@ -3481,6 +3617,446 @@
     }
   }
 
+  /* ---------------- BLOOD PRESSURE, POSTPARTUM, VAULT, NAMES & PIN ---------------- */
+
+  function switchVitalsChartTab(tabName) {
+    activeVitalsTab = tabName === 'bp' ? 'bp' : 'weight';
+    const isBp = activeVitalsTab === 'bp';
+    if (dom.vitalsChartToggle) {
+      dom.vitalsChartToggle.querySelectorAll('[data-vitals-tab]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.vitalsTab === activeVitalsTab);
+      });
+    }
+    if (dom.weightChartPanel) dom.weightChartPanel.hidden = isBp;
+    if (dom.bpChartPanel) dom.bpChartPanel.hidden = !isBp;
+    if (dom.weightUnitGroup) dom.weightUnitGroup.hidden = isBp;
+    if (dom.vitalsCardHeading) {
+      dom.vitalsCardHeading.textContent = isBp ? 'Blood Pressure Trend' : 'Maternal Weight Tracker';
+    }
+    if (isBp) {
+      renderBpTracker();
+    } else {
+      renderWeightTracker();
+    }
+  }
+
+  function renderBpTracker() {
+    if (!bpTrackerMod || !dom.bpChartContainer) return;
+    const model = bpTrackerMod.buildBpChartModel({
+      journalEntries: state.journal.entries
+    });
+    bpTrackerMod.renderBpChartSvg(dom.bpChartContainer, model);
+
+    if (dom.bpStatusPill) {
+      if (model.latest) {
+        dom.bpStatusPill.textContent = `Latest: ${model.latest.systolic}/${model.latest.diastolic}`;
+      } else {
+        dom.bpStatusPill.textContent = 'BP: Log in Check-In';
+      }
+    }
+    if (dom.bpPeakSummary) {
+      dom.bpPeakSummary.textContent = model.peakSystolic !== null
+        ? `Peak logged: ${model.peakSystolic}/${model.peakDiastolic} mmHg`
+        : 'Healthy threshold < 140/90 mmHg';
+    }
+    if (dom.bpAlertBanner && dom.bpAlertText) {
+      dom.bpAlertBanner.hidden = !model.hasHighAlert;
+      if (model.hasHighAlert && model.latest) {
+        dom.bpAlertText.textContent = `BP ${model.latest.systolic}/${model.latest.diastolic}: ${model.latest.classification.advice}`;
+      }
+    }
+    if (dom.bpTrajectoryNote) {
+      dom.bpTrajectoryNote.textContent = model.latest
+        ? `${model.latest.classification.label} — ${model.latest.classification.advice}`
+        : 'Enter systolic/diastolic BP (e.g. 118/76) when saving Daily Check-In.';
+    }
+  }
+
+  function renderPostpartumFeedTimer() {
+    if (!dom.ppFeedTimerDisplay || !postpartumMod) return;
+    const active = ppState && ppState.activeFeed;
+    const elapsedSec = active ? Math.max(0, Math.floor((Date.now() - active.startedAtMs) / 1000)) : 0;
+    dom.ppFeedTimerDisplay.textContent = calc.formatDurationSeconds(elapsedSec);
+    if (dom.ppFeedLeftBtn) {
+      dom.ppFeedLeftBtn.classList.toggle('is-active', Boolean(active && active.side === 'left'));
+    }
+    if (dom.ppFeedRightBtn) {
+      dom.ppFeedRightBtn.classList.toggle('is-active', Boolean(active && active.side === 'right'));
+    }
+    if (dom.ppFeedStopBtn) {
+      dom.ppFeedStopBtn.disabled = !active;
+    }
+  }
+
+  function renderPostpartumMode() {
+    if (!postpartumMod || !dom.postpartumShell) return;
+    const ageInfo = postpartumMod.computePostpartumAge(ppState.birthDateIso);
+    const feedStats = postpartumMod.computeTodayFeedStats(ppState.feeds);
+    const diaperStats = postpartumMod.computeTodayDiaperStats(ppState.diapers);
+
+    if (dom.postpartumHeroTitle) {
+      dom.postpartumHeroTitle.textContent = ppState.babyName
+        ? `Welcome, ${ppState.babyName} 🌸`
+        : 'Baby Is Here 🌸';
+    }
+    if (dom.postpartumBabyName && document.activeElement !== dom.postpartumBabyName) {
+      dom.postpartumBabyName.value = ppState.babyName || '';
+    }
+    if (dom.postpartumBirthDate && document.activeElement !== dom.postpartumBirthDate) {
+      dom.postpartumBirthDate.value = ppState.birthDateIso || '';
+    }
+    if (dom.postpartumAgePill) {
+      dom.postpartumAgePill.textContent = ageInfo.ageLabel;
+    }
+    if (dom.postpartumGuideTitle) {
+      dom.postpartumGuideTitle.textContent = ageInfo.guide.title;
+    }
+    if (dom.postpartumGuideTip) {
+      dom.postpartumGuideTip.textContent = ageInfo.guide.tip;
+    }
+    if (dom.postpartumTodayPill) {
+      dom.postpartumTodayPill.textContent = `${feedStats.todayCount} feed${feedStats.todayCount === 1 ? '' : 's'} · ${diaperStats.totalToday} diaper${diaperStats.totalToday === 1 ? '' : 's'}`;
+    }
+    if (dom.ppDiaperSummary) {
+      dom.ppDiaperSummary.textContent = `${diaperStats.wetToday} Wet · ${diaperStats.dirtyToday} Dirty`;
+    }
+
+    renderPostpartumFeedTimer();
+
+    if (dom.ppRecentLog) {
+      dom.ppRecentLog.innerHTML = '';
+      const combined = [];
+      ppState.feeds.slice(0, 5).forEach((f) => {
+        combined.push({
+          kind: 'feed',
+          id: f.id,
+          ts: f.timestampMs,
+          title: f.type === 'bottle'
+            ? `Bottle · ${f.amountMl} ml`
+            : `Breastfeed (${f.side === 'right' ? 'Right' : 'Left'}) · ${calc.formatDurationWords(f.durationSec)}`
+        });
+      });
+      ppState.diapers.slice(0, 5).forEach((d) => {
+        const lbl = d.kind === 'both' ? 'Wet + Dirty Diaper' : (d.kind === 'dirty' ? 'Dirty Diaper' : 'Wet Diaper');
+        combined.push({ kind: 'diaper', id: d.id, ts: d.timestampMs, title: lbl });
+      });
+      ppState.checkins.slice(0, 3).forEach((c) => {
+        combined.push({
+          kind: 'checkin',
+          id: c.id,
+          ts: c.createdAtMs,
+          title: `Mom Recovery${c.mood ? ` · ${c.mood}` : ''}${c.note ? ` — ${c.note}` : ''}`
+        });
+      });
+
+      combined.sort((a, b) => b.ts - a.ts);
+      const top = combined.slice(0, 6);
+      if (top.length === 0) {
+        dom.ppRecentLog.appendChild(
+          createEl('div', 'empty-state', 'No postpartum feeds, diapers, or recovery notes logged yet.')
+        );
+      } else {
+        top.forEach((entry) => {
+          const row = createEl('div', 'history-item');
+          const main = createEl('div', 'history-item-main');
+          main.appendChild(createEl('div', 'history-item-title', entry.title));
+          main.appendChild(
+            createEl(
+              'div',
+              'history-item-meta',
+              new Date(entry.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            )
+          );
+          const del = createEl('button', 'delete-item-btn', '×');
+          del.type = 'button';
+          del.setAttribute('aria-label', 'Delete entry');
+          del.addEventListener('click', () => {
+            if (entry.kind === 'feed') {
+              ppState.feeds = ppState.feeds.filter((x) => x.id !== entry.id);
+            } else if (entry.kind === 'diaper') {
+              ppState.diapers = ppState.diapers.filter((x) => x.id !== entry.id);
+            } else {
+              ppState.checkins = ppState.checkins.filter((x) => x.id !== entry.id);
+            }
+            ppState = postpartumMod.savePostpartumState(ppState);
+            renderPostpartumMode();
+          });
+          row.appendChild(main);
+          row.appendChild(del);
+          dom.ppRecentLog.appendChild(row);
+        });
+      }
+    }
+  }
+
+  function renderSafetyGuideResults() {
+    if (!safetyMod || !dom.safetyResultsList) return;
+    const query = dom.safetySearchInput ? dom.safetySearchInput.value : '';
+    const matches = safetyMod.searchSafetyGuide(query, activeSafetyCategory);
+    dom.safetyResultsList.innerHTML = '';
+
+    if (matches.length === 0) {
+      dom.safetyResultsList.appendChild(
+        createEl('div', 'empty-state', 'No matching food, drink, or medication entries found.')
+      );
+      return;
+    }
+
+    matches.forEach((item) => {
+      const box = createEl('div', 'safety-item');
+      const top = createEl('div', 'safety-item-top');
+      top.appendChild(createEl('div', 'safety-item-name', item.name));
+      const badgeClass =
+        item.status === 'safe'
+          ? 'safety-badge safety-badge-safe'
+          : item.status === 'limit'
+            ? 'safety-badge safety-badge-limit'
+            : 'safety-badge safety-badge-avoid';
+      top.appendChild(createEl('span', badgeClass, item.status));
+      box.appendChild(top);
+      box.appendChild(createEl('p', 'safety-item-guidance', item.guidance));
+      dom.safetyResultsList.appendChild(box);
+    });
+  }
+
+  function openSafetyGuideModal() {
+    if (!dom.safetyGuideModal) return;
+    renderSafetyGuideResults();
+    dom.safetyGuideModal.hidden = false;
+    if (dom.safetySearchInput) {
+      setTimeout(() => dom.safetySearchInput.focus(), 60);
+    }
+  }
+
+  function closeSafetyGuideModal() {
+    if (dom.safetyGuideModal) dom.safetyGuideModal.hidden = true;
+  }
+
+  function renderPhotoVault() {
+    if (dom.photoVaultTileCount) {
+      dom.photoVaultTileCount.textContent = vaultPhotosCache.length > 0
+        ? `${vaultPhotosCache.length} saved privately`
+        : 'Private local photos';
+    }
+    if (!dom.photoVaultGrid) return;
+    const pro = isBlossomPro();
+    if (dom.photoVaultLimitNote) {
+      dom.photoVaultLimitNote.textContent = pro
+        ? 'Blossom PRO active: unlimited private Bump & Ultrasound keepsakes on this device.'
+        : `Stored strictly on this device (${vaultPhotosCache.length}/${vaultMod ? vaultMod.FREE_VAULT_PHOTO_LIMIT : 3} Free photos).`;
+    }
+
+    dom.photoVaultGrid.innerHTML = '';
+    if (vaultPhotosCache.length === 0) {
+      dom.photoVaultGrid.appendChild(
+        createEl('div', 'empty-state', 'No bump or scan photos yet. Tap Choose / Capture Photo above.')
+      );
+      return;
+    }
+
+    vaultPhotosCache.forEach((photo) => {
+      const card = createEl('div', 'vault-photo-card');
+      const img = document.createElement('img');
+      img.className = 'vault-photo-img';
+      img.src = photo.dataUrl;
+      img.alt = `Week ${photo.week} ${photo.tag === 'ultrasound' ? 'ultrasound scan' : 'baby bump'} photo`;
+
+      const body = createEl('div', 'vault-photo-body');
+      const tagLabel = photo.tag === 'ultrasound' ? 'Ultrasound' : 'Bump';
+      body.appendChild(createEl('strong', null, `Week ${photo.week} · ${tagLabel}`));
+      if (photo.caption) {
+        body.appendChild(createEl('span', 'history-item-meta', photo.caption));
+      }
+
+      const actions = createEl('div', 'vault-photo-actions');
+      const stampBtn = createEl('button', 'ics-export-btn', 'Download Card');
+      stampBtn.type = 'button';
+      stampBtn.addEventListener('click', async () => {
+        if (!vaultMod) return;
+        try {
+          const milestoneName = calc.getMilestone(photo.week).name;
+          const blob = await vaultMod.exportStampedMilestoneCard(photo, milestoneName);
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `bellyhaven-week-${photo.week}-${photo.tag}.png`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Milestone photo card saved');
+        } catch (_) {
+          showToast('Unable to export photo card');
+        }
+      });
+
+      const delBtn = createEl('button', 'delete-item-btn', '×');
+      delBtn.type = 'button';
+      delBtn.setAttribute('aria-label', 'Delete photo');
+      delBtn.addEventListener('click', async () => {
+        if (!vaultMod) return;
+        await vaultMod.deleteVaultPhoto(photo.id);
+        await refreshVaultPhotos();
+      });
+
+      actions.appendChild(stampBtn);
+      actions.appendChild(delBtn);
+      body.appendChild(actions);
+      card.appendChild(img);
+      card.appendChild(body);
+      dom.photoVaultGrid.appendChild(card);
+    });
+  }
+
+  async function refreshVaultPhotos() {
+    if (!vaultMod) return;
+    try {
+      vaultPhotosCache = await vaultMod.listVaultPhotos();
+    } catch (_) {
+      vaultPhotosCache = [];
+    }
+    renderPhotoVault();
+  }
+
+  async function openPhotoVaultModal() {
+    if (!dom.photoVaultModal) return;
+    const stats = getCurrentStats();
+    if (dom.vaultPhotoWeek && stats && stats.valid) {
+      dom.vaultPhotoWeek.value = Math.max(4, Math.min(42, stats.weeks));
+    }
+    await refreshVaultPhotos();
+    dom.photoVaultModal.hidden = false;
+  }
+
+  function closePhotoVaultModal() {
+    if (dom.photoVaultModal) dom.photoVaultModal.hidden = true;
+  }
+
+  function renderBabyNames() {
+    if (!vaultMod) return;
+    if (dom.babyNamesTileCount) {
+      const favCount = babyNamesList.filter((n) => n.favorite).length;
+      dom.babyNamesTileCount.textContent = babyNamesList.length > 0
+        ? `${babyNamesList.length} saved (${favCount} ❤️)`
+        : 'Shortlist & meanings';
+    }
+    if (!dom.babyNamesList) return;
+    const filtered = vaultMod.filterBabyNames(babyNamesList, activeNameFilter);
+    dom.babyNamesList.innerHTML = '';
+
+    if (filtered.length === 0) {
+      dom.babyNamesList.appendChild(
+        createEl('div', 'empty-state', 'No baby names in this view yet. Add a favorite above!')
+      );
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const row = createEl('div', 'history-item');
+      const main = createEl('div', 'history-item-main');
+      const catLabel = item.category === 'girl' ? 'Girl' : item.category === 'boy' ? 'Boy' : 'Neutral';
+      main.appendChild(createEl('div', 'history-item-title', `${item.name} · ${catLabel}`));
+      if (item.meaning) {
+        main.appendChild(createEl('div', 'history-item-meta', item.meaning));
+      }
+
+      const actions = createEl('div', 'bname-actions-col');
+      const favBtn = createEl('button', `bname-toggle-btn${item.favorite ? ' is-active' : ''}`, item.favorite ? '❤️' : '🤍');
+      favBtn.type = 'button';
+      favBtn.setAttribute('aria-label', `Favorite ${item.name}`);
+      favBtn.addEventListener('click', () => {
+        item.favorite = !item.favorite;
+        babyNamesList = vaultMod.saveBabyNames(babyNamesList);
+        renderBabyNames();
+      });
+
+      const partnerBtn = createEl('button', `bname-toggle-btn${item.partnerLoved ? ' is-active' : ''}`, item.partnerLoved ? '⭐ Partner' : '☆');
+      partnerBtn.type = 'button';
+      partnerBtn.setAttribute('aria-label', `Mark partner vote for ${item.name}`);
+      partnerBtn.addEventListener('click', () => {
+        item.partnerLoved = !item.partnerLoved;
+        babyNamesList = vaultMod.saveBabyNames(babyNamesList);
+        renderBabyNames();
+      });
+
+      const delBtn = createEl('button', 'delete-item-btn', '×');
+      delBtn.type = 'button';
+      delBtn.setAttribute('aria-label', `Delete ${item.name}`);
+      delBtn.addEventListener('click', () => {
+        babyNamesList = vaultMod.saveBabyNames(babyNamesList.filter((n) => n.id !== item.id));
+        renderBabyNames();
+      });
+
+      actions.appendChild(favBtn);
+      actions.appendChild(partnerBtn);
+      actions.appendChild(delBtn);
+      row.appendChild(main);
+      row.appendChild(actions);
+      dom.babyNamesList.appendChild(row);
+    });
+  }
+
+  function openBabyNamesModal() {
+    if (!dom.babyNamesModal) return;
+    renderBabyNames();
+    dom.babyNamesModal.hidden = false;
+  }
+
+  function closeBabyNamesModal() {
+    if (dom.babyNamesModal) dom.babyNamesModal.hidden = true;
+  }
+
+  function renderPinDots() {
+    if (!dom.pinDotsDisplay) return;
+    const spans = dom.pinDotsDisplay.querySelectorAll('span');
+    spans.forEach((sp, idx) => {
+      sp.classList.toggle('is-filled', idx < enteredPinBuffer.length);
+    });
+  }
+
+  function lockAppWithPin() {
+    if (!dom.pinLockOverlay || !vaultMod || !vaultMod.hasPrivacyPin()) return;
+    enteredPinBuffer = '';
+    renderPinDots();
+    if (dom.pinLockError) {
+      dom.pinLockError.textContent = 'BellyHaven keeps your pregnancy notes private on this device.';
+      dom.pinLockError.classList.remove('is-error');
+    }
+    dom.pinLockOverlay.hidden = false;
+  }
+
+  function renderPinSettingsUi() {
+    if (!vaultMod) return;
+    const enabled = vaultMod.hasPrivacyPin();
+    if (dom.pinStatusPill) {
+      dom.pinStatusPill.textContent = enabled ? 'Active 🔒' : 'Off';
+    }
+    if (dom.lockAppNowBtn) dom.lockAppNowBtn.hidden = !enabled;
+    if (dom.removePinBtn) dom.removePinBtn.hidden = !enabled;
+  }
+
+  async function handlePinDigitInput(digit) {
+    if (!vaultMod || enteredPinBuffer.length >= 4) return;
+    enteredPinBuffer += digit;
+    renderPinDots();
+    if (enteredPinBuffer.length < 4) return;
+
+    const ok = await vaultMod.verifyPrivacyPin(enteredPinBuffer);
+    if (ok) {
+      enteredPinBuffer = '';
+      renderPinDots();
+      if (dom.pinLockOverlay) dom.pinLockOverlay.hidden = true;
+    } else {
+      enteredPinBuffer = '';
+      renderPinDots();
+      triggerHaptic([30, 40, 30]);
+      if (dom.pinLockError) {
+        dom.pinLockError.textContent = 'Incorrect PIN — please try again.';
+        dom.pinLockError.classList.add('is-error');
+      }
+    }
+  }
+
   /* ---------------- WIRE EVENTS & INIT ---------------- */
 
   function renderAll() {
@@ -3494,9 +4070,12 @@
     renderJournalEntries();
     syncWeightInputsFromState();
     renderWeightTracker();
+    renderBpTracker();
     renderDailyWellness();
     renderPrenatalScans();
     renderAppointments();
+    renderBabyNames();
+    renderPinSettingsUi();
     renderDoulaChat();
     renderCarePlanAll(true);
     renderBirthPlanSummary();
@@ -4181,10 +4760,365 @@
       });
     }
 
+    // Postpartum & Newborn Mode
+    if (dom.enterPostpartumBtn && postpartumMod) {
+      dom.enterPostpartumBtn.addEventListener('click', () => {
+        ppState.enabled = true;
+        if (!ppState.birthDateIso) {
+          ppState.birthDateIso = calc.formatLocalDateISO(new Date());
+        }
+        ppState = postpartumMod.savePostpartumState(ppState);
+        renderProgress();
+        showToast('Switched to Postpartum & Newborn mode 🌸');
+      });
+    }
+    if (dom.exitPostpartumBtn && postpartumMod) {
+      dom.exitPostpartumBtn.addEventListener('click', () => {
+        ppState.enabled = false;
+        ppState.activeFeed = null;
+        ppState = postpartumMod.savePostpartumState(ppState);
+        ensureLiveTicker();
+        renderProgress();
+        showToast('Switched back to Pregnancy view');
+      });
+    }
+    if (dom.postpartumBabyName && postpartumMod) {
+      dom.postpartumBabyName.addEventListener('input', () => {
+        ppState.babyName = dom.postpartumBabyName.value;
+        ppState = postpartumMod.savePostpartumState(ppState);
+        renderPostpartumMode();
+      });
+    }
+    if (dom.postpartumBirthDate && postpartumMod) {
+      dom.postpartumBirthDate.addEventListener('change', () => {
+        ppState.birthDateIso = dom.postpartumBirthDate.value;
+        ppState = postpartumMod.savePostpartumState(ppState);
+        renderProgress();
+      });
+    }
+    function startPostpartumFeed(side) {
+      if (!postpartumMod) return;
+      triggerHaptic(14);
+      ppState.activeFeed = { side, startedAtMs: Date.now() };
+      ppState = postpartumMod.savePostpartumState(ppState);
+      ensureLiveTicker();
+      renderPostpartumFeedTimer();
+    }
+    if (dom.ppFeedLeftBtn) {
+      dom.ppFeedLeftBtn.addEventListener('click', () => startPostpartumFeed('left'));
+    }
+    if (dom.ppFeedRightBtn) {
+      dom.ppFeedRightBtn.addEventListener('click', () => startPostpartumFeed('right'));
+    }
+    if (dom.ppFeedStopBtn && postpartumMod) {
+      dom.ppFeedStopBtn.addEventListener('click', () => {
+        if (!ppState.activeFeed) return;
+        const durationSec = Math.max(1, Math.round((Date.now() - ppState.activeFeed.startedAtMs) / 1000));
+        ppState.feeds.unshift({
+          id: store.createId('feed'),
+          type: 'breast',
+          side: ppState.activeFeed.side,
+          durationSec,
+          amountMl: 0,
+          timestampMs: Date.now()
+        });
+        ppState.activeFeed = null;
+        ppState = postpartumMod.savePostpartumState(ppState);
+        ensureLiveTicker();
+        renderPostpartumMode();
+        showToast('Feed session saved');
+      });
+    }
+    if (dom.ppBottleForm && postpartumMod) {
+      dom.ppBottleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ml = parseInt(dom.ppBottleMlInput.value, 10);
+        if (!Number.isFinite(ml) || ml <= 0) {
+          showToast('Enter bottle amount in ml first');
+          return;
+        }
+        ppState.feeds.unshift({
+          id: store.createId('feed'),
+          type: 'bottle',
+          side: '',
+          durationSec: 0,
+          amountMl: ml,
+          timestampMs: Date.now()
+        });
+        dom.ppBottleMlInput.value = '';
+        ppState = postpartumMod.savePostpartumState(ppState);
+        renderPostpartumMode();
+        showToast('Bottle feed logged');
+      });
+    }
+    function logDiaperChange(kind) {
+      if (!postpartumMod) return;
+      triggerHaptic(12);
+      ppState.diapers.unshift({
+        id: store.createId('diaper'),
+        kind,
+        timestampMs: Date.now()
+      });
+      ppState = postpartumMod.savePostpartumState(ppState);
+      renderPostpartumMode();
+      showToast('Diaper logged');
+    }
+    if (dom.ppDiaperWetBtn) dom.ppDiaperWetBtn.addEventListener('click', () => logDiaperChange('wet'));
+    if (dom.ppDiaperDirtyBtn) dom.ppDiaperDirtyBtn.addEventListener('click', () => logDiaperChange('dirty'));
+    if (dom.ppDiaperBothBtn) dom.ppDiaperBothBtn.addEventListener('click', () => logDiaperChange('both'));
+    if (dom.ppRecoveryMoodGroup) {
+      dom.ppRecoveryMoodGroup.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-pp-mood]');
+        if (!chip) return;
+        const m = chip.dataset.ppMood;
+        selectedPpMood = selectedPpMood === m ? '' : m;
+        dom.ppRecoveryMoodGroup.querySelectorAll('.choice-chip').forEach((btn) => {
+          btn.classList.toggle('is-selected', btn.dataset.ppMood === selectedPpMood);
+        });
+      });
+    }
+    if (dom.ppCheckinForm && postpartumMod) {
+      dom.ppCheckinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const note = dom.ppRecoveryNote ? dom.ppRecoveryNote.value.trim() : '';
+        if (!selectedPpMood && !note) {
+          showToast('Select a mood or add a recovery note first');
+          return;
+        }
+        ppState.checkins.unshift({
+          id: store.createId('ppchk'),
+          dateStr: calc.formatLocalDateISO(new Date()),
+          mood: selectedPpMood,
+          note,
+          createdAtMs: Date.now()
+        });
+        selectedPpMood = '';
+        if (dom.ppRecoveryMoodGroup) {
+          dom.ppRecoveryMoodGroup.querySelectorAll('.choice-chip').forEach((c) => c.classList.remove('is-selected'));
+        }
+        if (dom.ppRecoveryNote) dom.ppRecoveryNote.value = '';
+        ppState = postpartumMod.savePostpartumState(ppState);
+        renderPostpartumMode();
+        showToast('Recovery check-in saved');
+      });
+    }
+
+    // Vitals Chart Toggle (Weight Gain | Blood Pressure)
+    if (dom.vitalsChartToggle) {
+      dom.vitalsChartToggle.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-vitals-tab]');
+        if (!btn) return;
+        switchVitalsChartTab(btn.dataset.vitalsTab);
+      });
+    }
+    if (dom.bpCallDoctorBtn) {
+      dom.bpCallDoctorBtn.addEventListener('click', () => {
+        const carePhone =
+          (careContacts && careContacts.doctorPhone) ||
+          state.profile.emergencyPhone ||
+          (careContacts && careContacts.partnerPhone) ||
+          '';
+        if (carePhone && triggerDoctorCall(carePhone)) {
+          return;
+        }
+        openCarePlanModal('care-contacts-card');
+        showToast('Save your OB-GYN or Care Team phone number here');
+      });
+    }
+
+    // Offline Safety Guide Modal
+    if (dom.openSafetyGuideBtn) {
+      dom.openSafetyGuideBtn.addEventListener('click', openSafetyGuideModal);
+    }
+    if (dom.qpSafetyGuide) {
+      dom.qpSafetyGuide.addEventListener('click', openSafetyGuideModal);
+    }
+    if (dom.closeSafetyGuideBtn) {
+      dom.closeSafetyGuideBtn.addEventListener('click', closeSafetyGuideModal);
+    }
+    if (dom.safetyGuideModal) {
+      dom.safetyGuideModal.addEventListener('click', (e) => {
+        if (e.target === dom.safetyGuideModal) closeSafetyGuideModal();
+      });
+    }
+    if (dom.safetySearchInput) {
+      dom.safetySearchInput.addEventListener('input', renderSafetyGuideResults);
+    }
+    if (dom.safetyFilterGroup) {
+      dom.safetyFilterGroup.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-safety-cat]');
+        if (!chip) return;
+        activeSafetyCategory = chip.dataset.safetyCat || 'all';
+        dom.safetyFilterGroup.querySelectorAll('.choice-chip').forEach((btn) => {
+          btn.classList.toggle('is-selected', btn.dataset.safetyCat === activeSafetyCategory);
+        });
+        renderSafetyGuideResults();
+      });
+    }
+
+    // Private Bump & Ultrasound Photo Vault Modal
+    if (dom.openPhotoVaultBtn) {
+      dom.openPhotoVaultBtn.addEventListener('click', openPhotoVaultModal);
+    }
+    if (dom.closePhotoVaultBtn) {
+      dom.closePhotoVaultBtn.addEventListener('click', closePhotoVaultModal);
+    }
+    if (dom.photoVaultModal) {
+      dom.photoVaultModal.addEventListener('click', (e) => {
+        if (e.target === dom.photoVaultModal) closePhotoVaultModal();
+      });
+    }
+    if (dom.vaultPhotoInput && vaultMod) {
+      dom.vaultPhotoInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        await refreshVaultPhotos();
+        if (vaultPhotosCache.length >= vaultMod.FREE_VAULT_PHOTO_LIMIT && !isBlossomPro()) {
+          openBlossomPaywall(PHOTO_VAULT_PAYWALL_MSG);
+          return;
+        }
+        try {
+          const dataUrl = await vaultMod.resizeImageFileToDataUrl(file);
+          const weekVal = dom.vaultPhotoWeek ? parseInt(dom.vaultPhotoWeek.value, 10) : 16;
+          const tagVal = dom.vaultPhotoTag ? dom.vaultPhotoTag.value : 'bump';
+          const capVal = dom.vaultPhotoCaption ? dom.vaultPhotoCaption.value : '';
+          await vaultMod.saveVaultPhoto({
+            dataUrl,
+            week: Number.isFinite(weekVal) ? weekVal : 16,
+            tag: tagVal,
+            caption: capVal
+          });
+          if (dom.vaultPhotoCaption) dom.vaultPhotoCaption.value = '';
+          await refreshVaultPhotos();
+          showToast('Photo saved privately in device Vault');
+        } catch (_) {
+          showToast('Could not process selected photo');
+        }
+      });
+    }
+
+    // Baby Name Shortlist Modal
+    if (dom.openBabyNamesBtn) {
+      dom.openBabyNamesBtn.addEventListener('click', openBabyNamesModal);
+    }
+    if (dom.closeBabyNamesBtn) {
+      dom.closeBabyNamesBtn.addEventListener('click', closeBabyNamesModal);
+    }
+    if (dom.babyNamesModal) {
+      dom.babyNamesModal.addEventListener('click', (e) => {
+        if (e.target === dom.babyNamesModal) closeBabyNamesModal();
+      });
+    }
+    if (dom.babyNamesFilterGroup) {
+      dom.babyNamesFilterGroup.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-name-filter]');
+        if (!chip) return;
+        activeNameFilter = chip.dataset.nameFilter || 'all';
+        dom.babyNamesFilterGroup.querySelectorAll('.choice-chip').forEach((btn) => {
+          btn.classList.toggle('is-selected', btn.dataset.nameFilter === activeNameFilter);
+        });
+        renderBabyNames();
+      });
+    }
+    if (dom.babyNamesForm && vaultMod) {
+      dom.babyNamesForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = vaultMod.addBabyName(babyNamesList, {
+          name: dom.babyNameInput ? dom.babyNameInput.value : '',
+          category: dom.babyNameCategory ? dom.babyNameCategory.value : 'neutral',
+          meaning: dom.babyNameMeaning ? dom.babyNameMeaning.value : ''
+        });
+        if (!res.added) {
+          showToast(res.reason === 'duplicate' ? 'That name is already in your shortlist' : 'Enter a baby name first');
+          return;
+        }
+        babyNamesList = vaultMod.saveBabyNames(res.list);
+        if (dom.babyNameInput) dom.babyNameInput.value = '';
+        if (dom.babyNameMeaning) dom.babyNameMeaning.value = '';
+        renderBabyNames();
+        showToast(`${res.item.name} added to shortlist`);
+      });
+    }
+    if (dom.shareBabyNamesBtn) {
+      dom.shareBabyNamesBtn.addEventListener('click', async () => {
+        const chosen = babyNamesList.filter((n) => n.favorite);
+        const listToShare = chosen.length > 0 ? chosen : babyNamesList;
+        if (listToShare.length === 0) {
+          showToast('Add a few baby names first');
+          return;
+        }
+        const text = `BellyHaven Baby Name Shortlist:\n${listToShare
+          .map((n) => `• ${n.name}${n.meaning ? ` (${n.meaning})` : ''}`)
+          .join('\n')}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: 'Baby Name Shortlist', text });
+            return;
+          } catch (_) {
+            // Fallback to clipboard
+          }
+        }
+        const ok = await copyTextWithFallback(text);
+        showToast(ok ? 'Shortlist copied to clipboard' : 'Shortlist ready');
+      });
+    }
+
+    // 4-Digit Privacy Screen Lock (Settings + Keypad)
+    if (dom.savePinBtn && vaultMod) {
+      dom.savePinBtn.addEventListener('click', async () => {
+        const pin = dom.settingsPinInput ? dom.settingsPinInput.value.trim() : '';
+        const res = await vaultMod.setPrivacyPin(pin);
+        if (!res.ok) {
+          showToast(res.error);
+          return;
+        }
+        if (dom.settingsPinInput) dom.settingsPinInput.value = '';
+        renderPinSettingsUi();
+        showToast('4-digit Privacy PIN enabled 🔒');
+      });
+    }
+    if (dom.lockAppNowBtn) {
+      dom.lockAppNowBtn.addEventListener('click', () => {
+        closeSettingsModal();
+        lockAppWithPin();
+      });
+    }
+    if (dom.removePinBtn && vaultMod) {
+      dom.removePinBtn.addEventListener('click', () => {
+        vaultMod.clearPrivacyPin();
+        renderPinSettingsUi();
+        showToast('Privacy PIN disabled');
+      });
+    }
+    if (dom.pinKeypad) {
+      dom.pinKeypad.addEventListener('click', (e) => {
+        const digitBtn = e.target.closest('[data-pin-digit]');
+        if (digitBtn) {
+          handlePinDigitInput(digitBtn.dataset.pinDigit);
+          return;
+        }
+        const actionBtn = e.target.closest('[data-pin-action]');
+        if (!actionBtn) return;
+        if (actionBtn.dataset.pinAction === 'clear') {
+          enteredPinBuffer = '';
+        } else if (actionBtn.dataset.pinAction === 'back') {
+          enteredPinBuffer = enteredPinBuffer.slice(0, -1);
+        }
+        renderPinDots();
+      });
+    }
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (dom.blossomPaywallModal && !dom.blossomPaywallModal.hidden) {
           closeBlossomPaywall();
+        } else if (dom.safetyGuideModal && !dom.safetyGuideModal.hidden) {
+          closeSafetyGuideModal();
+        } else if (dom.photoVaultModal && !dom.photoVaultModal.hidden) {
+          closePhotoVaultModal();
+        } else if (dom.babyNamesModal && !dom.babyNamesModal.hidden) {
+          closeBabyNamesModal();
         } else if (dom.birthPlanModal && !dom.birthPlanModal.hidden) {
           closeBirthPlanModal();
         } else if (dom.celebrationModal && !dom.celebrationModal.hidden) {
@@ -4309,6 +5243,17 @@
         scansState = prenatalTools.createDefaultScansState();
         expandedScanEditors.clear();
       }
+      if (postpartumMod) {
+        ppState = postpartumMod.clearPostpartumStorage();
+      }
+      if (vaultMod) {
+        babyNamesList = vaultMod.clearBabyNamesStorage();
+        vaultMod.clearPrivacyPin();
+        vaultMod.clearVaultPhotos().then(() => {
+          vaultPhotosCache = [];
+          renderPhotoVault();
+        });
+      }
       if (soundEngine) {
         soundEngine.pause();
       }
@@ -4376,6 +5321,12 @@
     bindEvents();
     initGyroscopicMilestoneTilt();
     renderAll();
+    if (vaultMod) {
+      refreshVaultPhotos();
+      if (vaultMod.hasPrivacyPin()) {
+        lockAppWithPin();
+      }
+    }
     checkMilestoneCelebration(getCurrentStats());
     registerServiceWorkerIfSupported();
   }
@@ -4391,5 +5342,9 @@
   window.BellyHavenWeightTracker,
   window.BellyHavenBirthPlan,
   window.BellyHavenBlossom,
-  window.BellyHavenPrenatalTools
+  window.BellyHavenPrenatalTools,
+  window.BellyHavenBpTracker,
+  window.BellyHavenSafetyGuide,
+  window.BellyHavenPostpartum,
+  window.BellyHavenVault
 );

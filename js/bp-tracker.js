@@ -1,0 +1,296 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    const calc = require('./calculations');
+    module.exports = factory(calc);
+  } else {
+    root.BellyHavenBpTracker = factory(root.PregnancyCalc);
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (calc) {
+  'use strict';
+
+  function parseBpReading(bpText) {
+    if (typeof bpText !== 'string' || !bpText.trim()) return null;
+    const match = /(\d{2,3})\s*\/\s*(\d{2,3})/.exec(bpText.trim());
+    if (!match) return null;
+    const systolic = parseInt(match[1], 10);
+    const diastolic = parseInt(match[2], 10);
+    if (
+      !Number.isFinite(systolic) ||
+      !Number.isFinite(diastolic) ||
+      systolic < 60 ||
+      systolic > 250 ||
+      diastolic < 35 ||
+      diastolic > 160 ||
+      diastolic >= systolic
+    ) {
+      return null;
+    }
+    return { systolic, diastolic };
+  }
+
+  function classifyBpReading(systolic, diastolic) {
+    if (systolic >= 160 || diastolic >= 110) {
+      return {
+        level: 'severe',
+        label: 'Severe Range (≥160/110)',
+        advice: 'Urgent: Contact your OB-GYN or Labor & Delivery immediately for evaluation.'
+      };
+    }
+    if (systolic >= 140 || diastolic >= 90) {
+      return {
+        level: 'high',
+        label: 'Elevated (≥140/90)',
+        advice: 'Elevated reading (≥140/90). Rest quietly for 15 min, re-check, and call your OB-GYN / Care Team.'
+      };
+    }
+    if (systolic >= 130 || diastolic >= 80) {
+      return {
+        level: 'borderline',
+        label: 'Watch Range (130–139 / 80–89)',
+        advice: 'Slightly above baseline. Keep tracking daily and mention at your next prenatal visit.'
+      };
+    }
+    if (systolic < 90 || diastolic < 60) {
+      return {
+        level: 'low',
+        label: 'Low (<90/60)',
+        advice: 'Lower reading (<90/60). Hydrate well, stand up slowly, and call your provider if dizzy.'
+      };
+    }
+    return {
+      level: 'normal',
+      label: 'Normal Maternal Range',
+      advice: 'Within healthy maternal blood pressure range (<130/80).'
+    };
+  }
+
+  function buildBpChartModel(options = {}) {
+    const entries = Array.isArray(options.journalEntries) ? options.journalEntries : [];
+    const points = [];
+
+    entries.forEach((entry) => {
+      if (!entry || !entry.bp) return;
+      const parsed = parseBpReading(entry.bp);
+      if (!parsed) return;
+      const dateStr = entry.dateStr || '';
+      const dateObj = calc && typeof calc.parseLocalDate === 'function'
+        ? calc.parseLocalDate(dateStr)
+        : new Date(`${dateStr}T00:00:00`);
+      const sortTs = dateObj && !isNaN(dateObj.getTime())
+        ? dateObj.getTime()
+        : (Number.isFinite(entry.createdAtMs) ? entry.createdAtMs : 0);
+
+      points.push({
+        dateStr,
+        sortTs,
+        createdAtMs: Number.isFinite(entry.createdAtMs) ? entry.createdAtMs : 0,
+        systolic: parsed.systolic,
+        diastolic: parsed.diastolic,
+        classification: classifyBpReading(parsed.systolic, parsed.diastolic)
+      });
+    });
+
+    points.sort((a, b) => (a.sortTs - b.sortTs) || (a.createdAtMs - b.createdAtMs));
+    const recent = points.slice(-14);
+    const latest = recent.length > 0 ? recent[recent.length - 1] : null;
+    const peakSystolic = recent.length > 0 ? Math.max(...recent.map((p) => p.systolic)) : null;
+    const peakDiastolic = recent.length > 0 ? Math.max(...recent.map((p) => p.diastolic)) : null;
+    const hasHighAlert = Boolean(
+      latest && (latest.classification.level === 'high' || latest.classification.level === 'severe')
+    );
+
+    const width = 320;
+    const height = 178;
+    const pad = { left: 34, right: 16, top: 18, bottom: 26 };
+    const plotW = width - pad.left - pad.right;
+    const plotH = height - pad.top - pad.bottom;
+
+    const allVals = recent.reduce((acc, p) => {
+      acc.push(p.systolic, p.diastolic);
+      return acc;
+    }, [55, 150]);
+    const minY = Math.max(40, Math.floor((Math.min(...allVals) - 8) / 10) * 10);
+    const maxY = Math.min(200, Math.ceil((Math.max(...allVals) + 10) / 10) * 10);
+    const spanY = Math.max(40, maxY - minY);
+
+    const toY = (val) => pad.top + ((maxY - val) / spanY) * plotH;
+    const toX = (idx, total) => {
+      if (total <= 1) return pad.left + plotW / 2;
+      return pad.left + (idx / (total - 1)) * plotW;
+    };
+
+    const plotted = recent.map((p, idx) => ({
+      ...p,
+      x: Math.round(toX(idx, recent.length) * 10) / 10,
+      ySys: Math.round(toY(p.systolic) * 10) / 10,
+      yDia: Math.round(toY(p.diastolic) * 10) / 10
+    }));
+
+    const buildPath = (coords, yKey) => {
+      if (coords.length === 0) return '';
+      if (coords.length === 1) return `M ${coords[0].x} ${coords[0][yKey]}`;
+      return coords
+        .map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x} ${c[yKey]}`)
+        .join(' ');
+    };
+
+    return {
+      width,
+      height,
+      pad,
+      minY,
+      maxY,
+      threshold140Y: Math.round(toY(140) * 10) / 10,
+      threshold90Y: Math.round(toY(90) * 10) / 10,
+      points: plotted,
+      sysPathD: buildPath(plotted, 'ySys'),
+      diaPathD: buildPath(plotted, 'yDia'),
+      latest,
+      peakSystolic,
+      peakDiastolic,
+      hasHighAlert
+    };
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs).forEach((k) => {
+      el.setAttribute(k, String(attrs[k]));
+    });
+    return el;
+  }
+
+  function renderBpChartSvg(container, model) {
+    if (!container || !model) return;
+    container.innerHTML = '';
+
+    if (!model.points || model.points.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'Log Blood Pressure (e.g. 118/76) in Daily Check-In above to view your trend & preeclampsia safety check.';
+      container.appendChild(empty);
+      return;
+    }
+
+    const svg = svgEl('svg', {
+      viewBox: `0 0 ${model.width} ${model.height}`,
+      class: 'weight-chart-svg',
+      role: 'img',
+      'aria-label': 'Maternal blood pressure trend chart in mmHg'
+    });
+
+    // Horizontal threshold & baseline grid lines
+    const plotRight = model.width - model.pad.right;
+    [
+      { y: model.threshold140Y, label: '140', color: '#C95A78', dash: '4 3' },
+      { y: model.threshold90Y, label: '90', color: '#8f6b7b', dash: '3 3' }
+    ].forEach((refLine) => {
+      if (refLine.y < model.pad.top || refLine.y > model.height - model.pad.bottom) return;
+      svg.appendChild(
+        svgEl('line', {
+          x1: model.pad.left,
+          x2: plotRight,
+          y1: refLine.y,
+          y2: refLine.y,
+          stroke: refLine.color,
+          'stroke-width': 1,
+          'stroke-dasharray': refLine.dash,
+          opacity: 0.55
+        })
+      );
+      const lbl = svgEl('text', {
+        x: model.pad.left - 5,
+        y: refLine.y + 3,
+        'text-anchor': 'end',
+        'font-size': 9.5,
+        fill: refLine.color,
+        'font-weight': 700
+      });
+      lbl.textContent = refLine.label;
+      svg.appendChild(lbl);
+    });
+
+    // Systolic & Diastolic paths
+    if (model.points.length > 1) {
+      svg.appendChild(
+        svgEl('path', {
+          d: model.diaPathD,
+          fill: 'none',
+          stroke: '#7b8098',
+          'stroke-width': 2.1,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        })
+      );
+      svg.appendChild(
+        svgEl('path', {
+          d: model.sysPathD,
+          fill: 'none',
+          stroke: '#C95A78',
+          'stroke-width': 2.6,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        })
+      );
+    }
+
+    // Plot points
+    model.points.forEach((pt, idx) => {
+      const isAlert = pt.classification.level === 'high' || pt.classification.level === 'severe';
+      svg.appendChild(
+        svgEl('circle', {
+          cx: pt.x,
+          cy: pt.yDia,
+          r: 3.4,
+          fill: isAlert ? '#d9534f' : '#7b8098',
+          stroke: '#ffffff',
+          'stroke-width': 1.2
+        })
+      );
+      svg.appendChild(
+        svgEl('circle', {
+          cx: pt.x,
+          cy: pt.ySys,
+          r: idx === model.points.length - 1 ? 4.5 : 3.6,
+          fill: isAlert ? '#c94652' : '#C95A78',
+          stroke: '#ffffff',
+          'stroke-width': 1.4
+        })
+      );
+    });
+
+    // First & latest date labels along bottom axis
+    const firstPt = model.points[0];
+    const lastPt = model.points[model.points.length - 1];
+    const footerY = model.height - 6;
+    const firstLbl = svgEl('text', {
+      x: model.pad.left,
+      y: footerY,
+      'font-size': 9.5,
+      fill: '#7c7f94'
+    });
+    firstLbl.textContent = firstPt.dateStr.slice(5);
+    svg.appendChild(firstLbl);
+
+    if (model.points.length > 1) {
+      const lastLbl = svgEl('text', {
+        x: plotRight,
+        y: footerY,
+        'text-anchor': 'end',
+        'font-size': 9.5,
+        fill: '#7c7f94'
+      });
+      lastLbl.textContent = lastPt.dateStr.slice(5);
+      svg.appendChild(lastLbl);
+    }
+
+    container.appendChild(svg);
+  }
+
+  return {
+    parseBpReading,
+    classifyBpReading,
+    buildBpChartModel,
+    renderBpChartSvg
+  };
+});

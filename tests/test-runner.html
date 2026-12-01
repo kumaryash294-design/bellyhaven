@@ -66,9 +66,13 @@
   <script src="../js/weight-tracker.js"></script>
   <script src="../js/birth-plan.js"></script>
   <script src="../js/prenatal-tools.js"></script>
+  <script src="../js/bp-tracker.js"></script>
+  <script src="../js/safety-guide.js"></script>
+  <script src="../js/postpartum.js"></script>
+  <script src="../js/haven-vault.js"></script>
   <script src="../js/blossom-paywall.js"></script>
   <script>
-    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools) {
+    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod) {
       'use strict';
 
       const tests = [];
@@ -881,6 +885,88 @@
         assertTrue(ics.endsWith('END:VCALENDAR\r\n'));
       });
 
+      test('bp-tracker parses readings, detects >=140/90 preeclampsia alert, and renders SVG chart', () => {
+        assertEqual(bpTrackerMod.parseBpReading('118/76 mmHg').systolic, 118);
+        assertEqual(bpTrackerMod.parseBpReading('invalid'), null);
+        assertEqual(bpTrackerMod.classifyBpReading(142, 92).level, 'high');
+        assertEqual(bpTrackerMod.classifyBpReading(118, 76).level, 'normal');
+
+        const model = bpTrackerMod.buildBpChartModel({
+          journalEntries: [
+            { dateStr: '2026-11-28', bp: '118/76', createdAtMs: 100 },
+            { dateStr: '2026-12-01', bp: '144/92 mmHg', createdAtMs: 200 }
+          ]
+        });
+        assertEqual(model.points.length, 2);
+        assertEqual(model.hasHighAlert, true);
+        assertEqual(model.peakSystolic, 144);
+        const host = document.createElement('div');
+        bpTrackerMod.renderBpChartSvg(host, model);
+        assertTrue(Boolean(host.querySelector('svg')));
+      });
+
+      test('safety-guide filters offline items by query and category accurately', () => {
+        const papaya = safetyMod.searchSafetyGuide('papaya', 'food');
+        assertEqual(papaya.length, 2);
+        assertTrue(papaya.some((i) => i.status === 'safe'));
+        assertTrue(papaya.some((i) => i.status === 'avoid'));
+
+        const medsAvoid = safetyMod.searchSafetyGuide('ibuprofen', 'meds');
+        assertEqual(medsAvoid.length, 1);
+        assertEqual(medsAvoid[0].status, 'avoid');
+      });
+
+      test('postpartum module calculates newborn age, feeds, and wet/dirty diapers cleanly', () => {
+        const mem = createMemoryStorage();
+        const ref = calc.parseLocalDate('2026-12-01');
+        const age = postpartumMod.computePostpartumAge('2026-11-15', ref);
+        assertEqual(age.valid, true);
+        assertEqual(age.daysOld, 16);
+        assertEqual(age.weeksOld, 2);
+
+        const st = postpartumMod.savePostpartumState(
+          {
+            enabled: true,
+            birthDateIso: '2026-11-15',
+            babyName: 'Leo',
+            feeds: [{ id: 'f1', type: 'bottle', amountMl: 90, timestampMs: ref.getTime() + 1000 }],
+            diapers: [
+              { id: 'd1', kind: 'wet', timestampMs: ref.getTime() + 1000 },
+              { id: 'd2', kind: 'both', timestampMs: ref.getTime() + 2000 }
+            ]
+          },
+          mem
+        );
+        const reloaded = postpartumMod.loadPostpartumState(mem);
+        assertEqual(reloaded.babyName, 'Leo');
+        assertEqual(postpartumMod.computeTodayFeedStats(reloaded.feeds, ref).totalBottleMl, 90);
+        const dStats = postpartumMod.computeTodayDiaperStats(reloaded.diapers, ref);
+        assertEqual(dStats.wetToday, 2);
+        assertEqual(dStats.dirtyToday, 1);
+      });
+
+      test('haven-vault manages hashed 4-digit PIN lock and baby name shortlist safely', async () => {
+        const mem = createMemoryStorage();
+        assertEqual(vaultMod.hasPrivacyPin(mem), false);
+        const bad = await vaultMod.setPrivacyPin('ab', mem);
+        assertEqual(bad.ok, false);
+        const ok = await vaultMod.setPrivacyPin('2468', mem);
+        assertEqual(ok.ok, true);
+        assertEqual(vaultMod.hasPrivacyPin(mem), true);
+        assertTrue(!mem.getItem(vaultMod.PIN_STORAGE_KEY).includes('2468'));
+        assertEqual(await vaultMod.verifyPrivacyPin('2468', mem), true);
+        assertEqual(await vaultMod.verifyPrivacyPin('1111', mem), false);
+        vaultMod.clearPrivacyPin(mem);
+        assertEqual(vaultMod.hasPrivacyPin(mem), false);
+
+        const r1 = vaultMod.addBabyName([], { name: 'Aria', category: 'girl', meaning: 'Melody', favorite: true });
+        assertTrue(r1.added);
+        const saved = vaultMod.saveBabyNames(r1.list, mem);
+        assertEqual(vaultMod.loadBabyNames(mem).length, 1);
+        assertEqual(vaultMod.filterBabyNames(saved, 'favorites').length, 1);
+        assertEqual(vaultMod.filterBabyNames(saved, 'boy').length, 0);
+      });
+
       const resultsList = document.getElementById('results');
       const summaryEl = document.getElementById('summary');
 
@@ -913,7 +999,11 @@
       window.BellyHavenWeightTracker,
       window.BellyHavenBirthPlan,
       window.BellyHavenBlossom,
-      window.BellyHavenPrenatalTools
+      window.BellyHavenPrenatalTools,
+      window.BellyHavenBpTracker,
+      window.BellyHavenSafetyGuide,
+      window.BellyHavenPostpartum,
+      window.BellyHavenVault
     );
   </script>
 </body>

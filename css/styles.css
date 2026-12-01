@@ -4014,6 +4014,403 @@ a:focus-visible,
   border-color: #C95A78;
 }
 
+/* ---------------- ZERO-CLUTTER HAVEN TOOLKIT GRID ---------------- */
+.toolkit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.toolkit-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(216, 107, 133, 0.34);
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.toolkit-tile:hover {
+  background: #fdf0f4;
+  border-color: #C95A78;
+}
+
+.toolkit-tile:active {
+  transform: scale(0.98);
+}
+
+.toolkit-icon {
+  font-size: 18px;
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.toolkit-tile strong {
+  font-size: 13px;
+  color: #8f2d49;
+}
+
+.toolkit-tile span:last-child {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+/* ---------------- POSTPARTUM & NEWBORN MODE ---------------- */
+.postpartum-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.postpartum-shell[hidden] {
+  display: none;
+}
+
+.postpartum-hero-card {
+  background: linear-gradient(155deg, #fffdf9 0%, #fff4f6 65%, #fcedf2 100%);
+  border: 1px solid rgba(216, 107, 133, 0.42);
+}
+
+.postpartum-setup-strip {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.postpartum-age-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.postpartum-guide-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #8f2d49;
+}
+
+.postpartum-subblock {
+  padding: 11px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid rgba(216, 107, 133, 0.25);
+  margin-bottom: 10px;
+}
+
+.pp-feed-timer {
+  font-size: 18px;
+  font-weight: 800;
+  color: #C95A78;
+}
+
+.pp-feed-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pp-feed-btn-row .btn {
+  flex: 1;
+  min-width: 84px;
+}
+
+.pp-feed-btn-row .btn.is-active {
+  background: linear-gradient(135deg, #C95A78 0%, #D86B85 100%);
+  border-color: #C95A78;
+  color: #ffffff;
+}
+
+/* ---------------- BLOOD PRESSURE TREND & ALERT ---------------- */
+.vitals-chart-toggle {
+  margin-bottom: 12px;
+}
+
+.bp-alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--radius-md);
+  background: #fef2f3;
+  border: 1px solid rgba(201, 70, 82, 0.48);
+  color: #962632;
+}
+
+.bp-alert-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.bp-swatch-sys {
+  background: #C95A78;
+}
+
+.bp-swatch-dia {
+  background: #7b8098;
+}
+
+/* ---------------- SAFETY GUIDE, BUMP VAULT & BABY NAMES ---------------- */
+.safety-search-wrap input[type="search"] {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+
+.safety-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.safety-item {
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid var(--border);
+}
+
+.safety-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.safety-item-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.safety-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.safety-badge-safe {
+  background: #e7f4ea;
+  color: #2f6c3d;
+}
+
+.safety-badge-limit {
+  background: #fdf2dc;
+  color: #935b12;
+}
+
+.safety-badge-avoid {
+  background: #fdebec;
+  color: #a62b38;
+}
+
+.safety-item-guidance {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.photo-vault-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 440px) {
+  .photo-vault-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vault-photo-card {
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(216, 107, 133, 0.35);
+  background: #ffffff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vault-photo-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  background: #fdf0f4;
+}
+
+.vault-photo-body {
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vault-photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bname-actions-col {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bname-toggle-btn {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bname-toggle-btn.is-active {
+  background: #fdf0f4;
+  border-color: #C95A78;
+}
+
+/* ---------------- 4-DIGIT APP PRIVACY PIN LOCK ---------------- */
+.settings-pin-card {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: #fff9fa;
+  border: 1px solid rgba(216, 107, 133, 0.34);
+  margin-bottom: 12px;
+}
+
+.pin-lock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(255, 248, 249, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.pin-lock-overlay[hidden] {
+  display: none;
+}
+
+.pin-lock-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 24px 20px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(216, 107, 133, 0.42);
+  box-shadow: 0 20px 44px rgba(166, 61, 91, 0.16);
+  text-align: center;
+}
+
+.pin-lock-badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #fdf0f4;
+  color: #8f2d49;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.pin-lock-card h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+  color: #3d354b;
+}
+
+.pin-lock-sub {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.pin-lock-sub.is-error {
+  color: #c94652;
+  font-weight: 600;
+}
+
+.pin-dots-display {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.pin-dots-display span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #D86B85;
+  background: transparent;
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.pin-dots-display span.is-filled {
+  background: #C95A78;
+  transform: scale(1.1);
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.pin-key {
+  height: 50px;
+  border-radius: 14px;
+  border: 1px solid rgba(216, 107, 133, 0.3);
+  background: #fff9fa;
+  color: #3d354b;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pin-key:active {
+  background: #fdf0f4;
+  border-color: #C95A78;
+}
+
+.pin-key-muted {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8f2d49;
+}
+
 /* ---------------- PRINT / PDF CLINICAL REPORT ---------------- */
 .print-report {
   display: none;
@@ -4032,6 +4429,7 @@ a:focus-visible,
   }
 
   .splash-screen,
+  .pin-lock-overlay,
   .app-shell,
   .modal-backdrop,
   .sound-active-bar,

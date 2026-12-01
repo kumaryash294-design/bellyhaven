@@ -310,7 +310,7 @@
 
     const latest = enrichedAsc[enrichedAsc.length - 1];
     const lastHourStartMs = nowMs - 60 * 60 * 1000;
-    const lastHourAll = enrichedAsc.filter((c) => c.startMs >= lastHourStartMs);
+    const lastHourAll = enrichedAsc.filter((c) => c.endMs >= lastHourStartMs);
 
     if (nowMs - latest.endMs > FIVE_ONE_ONE_RECENCY_MS) {
       return {
@@ -435,7 +435,7 @@
     });
 
     const oneHourAgo = nowMs - 60 * 60 * 1000;
-    const lastHourEntries = enrichedAsc.filter((item) => item.startMs >= oneHourAgo);
+    const lastHourEntries = enrichedAsc.filter((item) => item.endMs >= oneHourAgo);
 
     const avgOf = (nums) =>
       nums.length > 0 ? Math.round(nums.reduce((sum, v) => sum + v, 0) / nums.length) : null;
