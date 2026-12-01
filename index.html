@@ -12,7 +12,23 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="preload" href="./fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.5/+esm" crossorigin>
+  <script>
+    (function () {
+      try {
+        var pref = localStorage.getItem('bellyhaven_theme_v1') || 'auto';
+        if (pref !== 'light' && pref !== 'dark' && pref !== 'auto') pref = 'auto';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = pref === 'auto' ? (prefersDark ? 'dark' : 'light') : pref;
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.setAttribute('data-theme-pref', pref);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0D0A11' : '#C95A78');
+      } catch (_) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
@@ -62,6 +78,29 @@
             <path d="M12 21s-7-4.5-9-9.5C1.5 7.8 4.2 4 8 4c2 0 3.3 1 4 2.2C12.7 5 14 4 16 4c3.8 0 6.5 3.8 5 7.5-2 5-9 9.5-9 9.5z"></path>
             <line x1="12" y1="8.5" x2="12" y2="14.5"></line>
             <line x1="9" y1="11.5" x2="15" y2="11.5"></line>
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="icon-btn icon-btn-theme"
+          aria-label="Switch to Moonlight Dark Mode"
+          aria-pressed="false"
+          title="Switch Light / Moonlight Dark Mode"
+        >
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="4.5"></line>
+            <line x1="12" y1="19.5" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="4.5" y2="12"></line>
+            <line x1="19.5" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
           </svg>
         </button>
         <button
@@ -484,8 +523,10 @@
               <span id="baby-names-tile-count">Shortlist &amp; meanings</span>
             </button>
           </div>
-          <button type="button" id="open-partner-share-btn" class="btn care-btn-rose" style="margin-top: 10px;">Share Update with Partner &#128140;</button>
-          <button type="button" id="open-referral-btn" class="btn care-btn-outline" style="margin-top: 8px;">Share This App With Friends &#127873;</button>
+          <div class="studio-share-actions">
+            <button type="button" id="open-partner-share-btn" class="btn care-btn-rose">Share Update with Partner &#128140;</button>
+            <button type="button" id="open-referral-btn" class="btn care-btn-outline">Share This App With Friends &#127873;</button>
+          </div>
         </div>
 
         <div class="disclaimer-box">
@@ -987,9 +1028,22 @@
         </div>
       </div>
 
+      <div id="settings-theme-card" class="settings-theme-card">
+        <div class="card-header-row" style="margin-bottom: 6px;">
+          <strong class="settings-pin-title">Appearance &amp; Moonlight Theme</strong>
+          <span id="settings-theme-badge" class="care-pill care-pill-subtle">Auto</span>
+        </div>
+        <p class="helper-text" style="margin: 0 0 8px;">Switch between sunlit Royal Blossom and evening Velvet Moonlight OLED dark mode.</p>
+        <div id="settings-theme-group" class="chip-group" role="group" aria-label="Choose app appearance theme">
+          <button type="button" class="choice-chip is-selected" data-theme-choice="auto">&#10024; Auto</button>
+          <button type="button" class="choice-chip" data-theme-choice="light">&#9728;&#65039; Royal Blossom</button>
+          <button type="button" class="choice-chip" data-theme-choice="dark">&#127769; Moonlight Dark</button>
+        </div>
+      </div>
+
       <div id="settings-pin-card" class="settings-pin-card">
         <div class="card-header-row" style="margin-bottom: 6px;">
-          <strong style="font-size: 13.5px; color: #3d354b;">4-Digit Privacy Screen Lock</strong>
+          <strong class="settings-pin-title">4-Digit Privacy Screen Lock</strong>
           <span id="pin-status-pill" class="care-pill care-pill-subtle">Off</span>
         </div>
         <p class="helper-text" style="margin: 0 0 8px;">Blur sensitive health data and require a 4-digit PIN whenever BellyHaven opens on this device.</p>
@@ -1619,8 +1673,8 @@
       <div id="ob-step-1" class="ob-step-pane">
         <div class="ob-shield-emblem" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="58" height="58" fill="none">
-            <path d="M32 6L12 14v16c0 13.5 8.5 24.4 20 28 11.5-3.6 20-14.5 20-28V14L32 6z" fill="#fdebf0" stroke="#C95A78" stroke-width="2.5"/>
-            <path d="M24 32l5.5 5.5L41 25" stroke="#C95A78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 6L12 14v16c0 13.5 8.5 24.4 20 28 11.5-3.6 20-14.5 20-28V14L32 6z" fill="var(--ob-shield-fill, #fdebf0)" stroke="var(--accent, #C95A78)" stroke-width="2.5"/>
+            <path d="M24 32l5.5 5.5L41 25" stroke="var(--accent, #C95A78)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <h2 id="ob-step-title" class="ob-title">Privacy First, Always Calm</h2>

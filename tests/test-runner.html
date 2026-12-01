@@ -1105,6 +1105,32 @@
         assertTrue(referralMod.getShortDiscountHint(inbound.state).includes('$14.99'));
       });
 
+      test('clinical weight and BP SVG charts use theme-aware CSS variable strokes and fills', () => {
+        const wHost = document.createElement('div');
+        const wModel = weightMod.computeWeightChartModel({
+          unit: 'kg',
+          preWeightKg: 60,
+          heightCm: 165,
+          currentWeek: 24,
+          lmpDate: calc.parseLocalDate('2026-04-15'),
+          calc,
+          journalEntries: [{ dateStr: '2026-10-01', weight: '62 kg' }]
+        });
+        weightMod.renderWeightChartSvg(wHost, wModel);
+        const wSvgHtml = wHost.innerHTML;
+        assertTrue(wSvgHtml.includes('var(--chart-grid'));
+        assertTrue(wSvgHtml.includes('var(--chart-accent'));
+
+        const bHost = document.createElement('div');
+        const bModel = bpTrackerMod.buildBpChartModel({
+          journalEntries: [{ dateStr: '2026-10-01', bp: '118/76', createdAtMs: 100 }]
+        });
+        bpTrackerMod.renderBpChartSvg(bHost, bModel);
+        const bSvgHtml = bHost.innerHTML;
+        assertTrue(bSvgHtml.includes('var(--chart-dot-bg'));
+        assertTrue(bSvgHtml.includes('var(--chart-sys-num'));
+      });
+
       const resultsList = document.getElementById('results');
       const summaryEl = document.getElementById('summary');
 

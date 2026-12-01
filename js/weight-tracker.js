@@ -380,7 +380,7 @@
           y1: y.toFixed(1),
           x2: svgWidth - margin.right,
           y2: y.toFixed(1),
-          stroke: '#f0e1e3',
+          stroke: 'var(--chart-grid, #f0e1e3)',
           'stroke-width': 1
         })
       );
@@ -392,7 +392,7 @@
             y: (y + 3).toFixed(1),
             'text-anchor': 'end',
             'font-size': 9.5,
-            fill: '#6f738a'
+            fill: 'var(--chart-axis, #6f738a)'
           },
           `${Math.round(val * 10) / 10}`
         )
@@ -409,7 +409,7 @@
           'text-anchor': 'end',
           'font-size': 9,
           'font-weight': 700,
-          fill: '#C4737E'
+          fill: 'var(--chart-accent, #C4737E)'
         },
         model.isGainOnlyMode ? `+${unit}` : unit
       )
@@ -424,7 +424,7 @@
           y1: margin.top,
           x2: x.toFixed(1),
           y2: svgHeight - margin.bottom,
-          stroke: wk === 13 || wk === 28 ? '#eedade' : '#f6ecee',
+          stroke: wk === 13 || wk === 28 ? 'var(--chart-grid-major, #eedade)' : 'var(--chart-grid, #f6ecee)',
           'stroke-width': 1,
           'stroke-dasharray': wk === 13 || wk === 28 ? '2,3' : null
         })
@@ -437,7 +437,7 @@
             y: svgHeight - 10,
             'text-anchor': 'middle',
             'font-size': 9.5,
-            fill: '#6f738a'
+            fill: 'var(--chart-axis, #6f738a)'
           },
           `${wk}w`
         )
@@ -448,7 +448,7 @@
     svg.appendChild(
       svgEl('polygon', {
         points: model.bandPolygonStr,
-        fill: 'rgba(232, 180, 184, 0.34)',
+        fill: 'var(--chart-band, rgba(232, 180, 184, 0.34))',
         stroke: 'none'
       })
     );
@@ -458,7 +458,7 @@
       svgEl('path', {
         d: model.upperPathD,
         fill: 'none',
-        stroke: '#d699a2',
+        stroke: 'var(--chart-band-edge, #d699a2)',
         'stroke-width': 1.4,
         'stroke-dasharray': '4,3'
       })
@@ -467,7 +467,7 @@
       svgEl('path', {
         d: model.lowerPathD,
         fill: 'none',
-        stroke: '#d699a2',
+        stroke: 'var(--chart-band-edge, #d699a2)',
         'stroke-width': 1.4,
         'stroke-dasharray': '4,3'
       })
@@ -481,7 +481,7 @@
           y1: margin.top,
           x2: model.currentWeekX.toFixed(1),
           y2: svgHeight - margin.bottom,
-          stroke: '#C4737E',
+          stroke: 'var(--chart-accent, #C4737E)',
           'stroke-width': 1.2,
           'stroke-opacity': 0.55,
           'stroke-dasharray': '3,2'
@@ -498,7 +498,7 @@
           y1: baseY.toFixed(1),
           x2: svgWidth - margin.right,
           y2: baseY.toFixed(1),
-          stroke: '#b8bdc9',
+          stroke: 'var(--chart-baseline, #b8bdc9)',
           'stroke-width': 1,
           'stroke-dasharray': '2,2'
         })
@@ -511,7 +511,7 @@
         svgEl('path', {
           d: model.userPathD,
           fill: 'none',
-          stroke: '#C4737E',
+          stroke: 'var(--chart-accent, #C4737E)',
           'stroke-width': 2.5,
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round'
@@ -525,8 +525,8 @@
         cx: pt.x.toFixed(1),
         cy: pt.y.toFixed(1),
         r: isLast ? 4.5 : 3.4,
-        fill: isLast ? '#C4737E' : '#ffffff',
-        stroke: '#C4737E',
+        fill: isLast ? 'var(--chart-accent, #C4737E)' : 'var(--chart-dot-bg, #ffffff)',
+        stroke: 'var(--chart-accent, #C4737E)',
         'stroke-width': 2
       });
       const title = svgEl('title', {}, `${pt.dateStr} (${pt.week}w): ${pt.val} ${unit}`);

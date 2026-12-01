@@ -1,9 +1,12 @@
-const CACHE_NAME = 'bellyhaven-v39';
+const CACHE_NAME = 'bellyhaven-v40';
 const TTS_CACHE_NAME = 'bellyhaven-tts-assets-v1';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './fonts/plus-jakarta-sans-latin.woff2',
+  './fonts/fraunces-latin.woff2',
+  './fonts/fraunces-latin-italic.woff2',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',

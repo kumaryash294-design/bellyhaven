@@ -6,6 +6,7 @@
   const KICK_TARGET = 10;
   const FREE_KICK_HISTORY_LIMIT = 3;
   const CELEBRATION_STORAGE_KEY = 'bellyhaven_celebrated_tier_v1';
+  const THEME_STORAGE_KEY = 'bellyhaven_theme_v1';
   const WEEK_ARCHIVE_PAYWALL_MSG =
     'Unlock all 40 weeks of Baby Letters & future milestone previews with Blossom PRO.';
   const KICK_HISTORY_PAYWALL_MSG =
@@ -110,6 +111,7 @@
 
   function cacheDom() {
     dom.headerStageBadge = $('header-stage-badge');
+    dom.themeToggleBtn = $('theme-toggle-btn');
     dom.openSettingsBtn = $('open-settings-btn');
 
     // PWA Install Banner
@@ -387,6 +389,8 @@
     // Settings Modal
     dom.settingsModal = $('settings-modal');
     dom.closeSettingsBtn = $('close-settings-btn');
+    dom.settingsThemeGroup = $('settings-theme-group');
+    dom.settingsThemeBadge = $('settings-theme-badge');
     dom.settingsUserName = $('settings-user-name');
     dom.saveUserNameBtn = $('save-user-name-btn');
     dom.settingsDoctorPhone = $('settings-doctor-phone');
@@ -2636,9 +2640,16 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = (canvas.width = window.innerWidth);
-    const height = (canvas.height = window.innerHeight);
-    const palette = ['#E8B4B8', '#C4737E', '#F6D6AD', '#B8D8BA', '#E9D5EC', '#F9E6E8'];
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const palette = isDark
+      ? ['#E27A96', '#E7C27D', '#F2B8C6', '#8FC9AE', '#CFC0EE', '#FFF0F5']
+      : ['#E8B4B8', '#C95A78', '#D9AE68', '#B8D8BA', '#E9D5EC', '#F9E6E8'];
 
     const particles = Array.from({ length: 65 }, () => ({
       x: Math.random() * width,
@@ -3363,10 +3374,93 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function getThemePreference() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === 'light' || saved === 'dark' || saved === 'auto') return saved;
+    } catch (_) {
+      // Ignore storage access errors
+    }
+    return 'auto';
+  }
+
+  function resolveThemeMode(pref) {
+    if (pref === 'light' || pref === 'dark') return pref;
+    const prefersDark =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'dark' : 'light';
+  }
+
+  function applyThemePreference(pref, persistPref = false) {
+    const validPref = pref === 'light' || pref === 'dark' ? pref : 'auto';
+    if (persistPref) {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, validPref);
+      } catch (_) {
+        // Ignore storage write errors
+      }
+    }
+    const resolved = resolveThemeMode(validPref);
+    if (typeof document !== 'undefined' && document.documentElement) {
+      document.documentElement.setAttribute('data-theme', resolved);
+      document.documentElement.setAttribute('data-theme-pref', validPref);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', resolved === 'dark' ? '#0D0A11' : '#C95A78');
+      }
+    }
+    if (dom.themeToggleBtn) {
+      const nextIsDark = resolved !== 'dark';
+      dom.themeToggleBtn.setAttribute('aria-pressed', String(resolved === 'dark'));
+      dom.themeToggleBtn.setAttribute(
+        'aria-label',
+        nextIsDark ? 'Switch to Moonlight Dark Mode' : 'Switch to Royal Blossom Light Mode'
+      );
+      dom.themeToggleBtn.title = nextIsDark
+        ? 'Moonlight Dark Mode'
+        : 'Royal Blossom Light Mode';
+    }
+    if (dom.settingsThemeGroup) {
+      dom.settingsThemeGroup.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.themeChoice === validPref);
+      });
+    }
+    if (dom.settingsThemeBadge) {
+      dom.settingsThemeBadge.textContent =
+        validPref === 'dark'
+          ? 'Moonlight'
+          : validPref === 'light'
+            ? 'Blossom'
+            : resolved === 'dark'
+              ? 'Auto · Dark'
+              : 'Auto · Light';
+    }
+  }
+
+  function initTheme() {
+    applyThemePreference(getThemePreference(), false);
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      const onChange = () => {
+        if (getThemePreference() === 'auto') {
+          applyThemePreference('auto', false);
+        }
+      };
+      if (typeof media.addEventListener === 'function') {
+        media.addEventListener('change', onChange);
+      } else if (typeof media.addListener === 'function') {
+        media.addListener(onChange);
+      }
+    }
+  }
+
   function openSettingsModal() {
     dom.resetConfirmBox.hidden = true;
     if (dom.settingsUserName) dom.settingsUserName.value = getSavedUserName();
     dom.settingsDoctorPhone.value = state.profile.emergencyPhone || '';
+    applyThemePreference(getThemePreference(), false);
     renderBlossomUi();
     dom.settingsModal.hidden = false;
   }
@@ -5172,7 +5266,25 @@
       showToast('Chat cleared');
     });
 
-    // Settings Modal
+    // Settings & Theme Controls
+    if (dom.themeToggleBtn) {
+      dom.themeToggleBtn.addEventListener('click', () => {
+        const currentResolved = document.documentElement.getAttribute('data-theme');
+        const nextMode = currentResolved === 'dark' ? 'light' : 'dark';
+        applyThemePreference(nextMode, true);
+        showToast(nextMode === 'dark' ? '🌙 Moonlight Dark Mode active' : '☀️ Royal Blossom Light Mode active');
+      });
+    }
+    if (dom.settingsThemeGroup) {
+      dom.settingsThemeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-theme-choice]');
+        if (!btn) return;
+        const pref = btn.dataset.themeChoice;
+        applyThemePreference(pref, true);
+        const label = pref === 'dark' ? '🌙 Moonlight Dark' : pref === 'light' ? '☀️ Royal Blossom' : '✨ Auto Theme';
+        showToast(`${label} selected`);
+      });
+    }
     dom.openSettingsBtn.addEventListener('click', openSettingsModal);
     dom.closeSettingsBtn.addEventListener('click', closeSettingsModal);
     dom.settingsModal.addEventListener('click', (e) => {
@@ -6228,6 +6340,7 @@
 
   function init() {
     cacheDom();
+    initTheme();
     if (state.ai && !state.ai.apiKey) {
       state.ai.provider = 'offline';
     }

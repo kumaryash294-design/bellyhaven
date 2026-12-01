@@ -234,9 +234,9 @@
     // Horizontal threshold & baseline grid lines
     const plotRight = model.width - model.pad.right;
     [
-      { y: model.threshold140Y, label: '140', tag: 'High alert (140)', color: '#C95A78', dash: '4 3' },
-      { y: model.threshold120Y, label: '120', tag: 'Ideal top (<120)', color: '#4d8a5b', dash: '2 3' },
-      { y: model.threshold80Y, label: '80', tag: 'Ideal bottom (<80)', color: '#5f6780', dash: '2 3' }
+      { y: model.threshold140Y, label: '140', tag: 'High alert (140)', color: 'var(--accent, #C95A78)', dash: '4 3' },
+      { y: model.threshold120Y, label: '120', tag: 'Ideal top (<120)', color: 'var(--chart-safe, #4d8a5b)', dash: '2 3' },
+      { y: model.threshold80Y, label: '80', tag: 'Ideal bottom (<80)', color: 'var(--chart-dia-stroke, #5f6780)', dash: '2 3' }
     ].forEach((refLine) => {
       if (refLine.y < model.pad.top || refLine.y > model.height - model.pad.bottom) return;
       svg.appendChild(
@@ -281,7 +281,7 @@
         svgEl('path', {
           d: model.diaPathD,
           fill: 'none',
-          stroke: '#7b8098',
+          stroke: 'var(--chart-dia-stroke, #7b8098)',
           'stroke-width': 2.1,
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round'
@@ -291,7 +291,7 @@
         svgEl('path', {
           d: model.sysPathD,
           fill: 'none',
-          stroke: '#C95A78',
+          stroke: 'var(--accent, #C95A78)',
           'stroke-width': 2.6,
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round'
@@ -316,8 +316,8 @@
           cx: pt.x,
           cy: pt.yDia,
           r: isLast ? 4 : 3.4,
-          fill: isAlert ? '#d9534f' : '#7b8098',
-          stroke: '#ffffff',
+          fill: isAlert ? 'var(--chart-alert, #d9534f)' : 'var(--chart-dia-stroke, #7b8098)',
+          stroke: 'var(--chart-dot-bg, #ffffff)',
           'stroke-width': 1.2
         })
       );
@@ -326,8 +326,8 @@
           cx: pt.x,
           cy: pt.ySys,
           r: isLast ? 4.8 : 3.6,
-          fill: isAlert ? '#c94652' : '#C95A78',
-          stroke: '#ffffff',
+          fill: isAlert ? 'var(--chart-alert, #c94652)' : 'var(--accent, #C95A78)',
+          stroke: 'var(--chart-dot-bg, #ffffff)',
           'stroke-width': 1.4
         })
       );
@@ -339,7 +339,7 @@
           'text-anchor': textAnchor,
           'font-size': 9.5,
           'font-weight': 700,
-          fill: isAlert ? '#b92e3b' : '#8f2d49'
+          fill: isAlert ? 'var(--chart-alert-text, #b92e3b)' : 'var(--chart-sys-num, #8f2d49)'
         });
         sysNum.textContent = String(pt.systolic);
         svg.appendChild(sysNum);
@@ -350,7 +350,7 @@
           'text-anchor': textAnchor,
           'font-size': 9.5,
           'font-weight': 700,
-          fill: isAlert ? '#b92e3b' : '#555a72'
+          fill: isAlert ? 'var(--chart-alert-text, #b92e3b)' : 'var(--chart-dia-num, #555a72)'
         });
         diaNum.textContent = String(pt.diastolic);
         svg.appendChild(diaNum);
@@ -365,7 +365,7 @@
       x: model.pad.left,
       y: footerY,
       'font-size': 9.5,
-      fill: '#7c7f94'
+      fill: 'var(--chart-footer, #7c7f94)'
     });
     firstLbl.textContent = firstPt.dateStr.slice(5);
     svg.appendChild(firstLbl);
@@ -376,7 +376,7 @@
         y: footerY,
         'text-anchor': 'end',
         'font-size': 9.5,
-        fill: '#7c7f94'
+        fill: 'var(--chart-footer, #7c7f94)'
       });
       lastLbl.textContent = lastPt.dateStr.slice(5);
       svg.appendChild(lastLbl);
