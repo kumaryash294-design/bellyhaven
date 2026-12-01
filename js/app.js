@@ -4444,6 +4444,16 @@
     });
 
     dom.journalForm.addEventListener('submit', handleJournalSubmit);
+    if (dom.journalBp && bpTrackerMod) {
+      dom.journalBp.addEventListener('input', (e) => {
+        const inputType = e && typeof e.inputType === 'string' ? e.inputType : '';
+        const isDeleting = inputType.startsWith('delete');
+        const formatted = bpTrackerMod.formatBpInputValue(dom.journalBp.value, { isDeleting });
+        if (dom.journalBp.value !== formatted) {
+          dom.journalBp.value = formatted;
+        }
+      });
+    }
     if (dom.babyNoteListenBtn) {
       dom.babyNoteListenBtn.addEventListener('click', handleBabyNoteListenClick);
     }

@@ -8,6 +8,35 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (calc) {
   'use strict';
 
+  function formatBpInputValue(rawValue, options = {}) {
+    const raw = String(rawValue == null ? '' : rawValue);
+    const isDeleting = Boolean(options.isDeleting);
+
+    if (raw.includes('/')) {
+      const slashIdx = raw.indexOf('/');
+      const leftDigits = raw.slice(0, slashIdx).replace(/\D/g, '').slice(0, 3);
+      const rightDigits = raw.slice(slashIdx + 1).replace(/\D/g, '').slice(0, 3);
+      if (!leftDigits && !rightDigits) return '';
+      if (!rightDigits) return `${leftDigits}/`;
+      return `${leftDigits}/${rightDigits}`;
+    }
+
+    const digits = raw.replace(/\D/g, '').slice(0, 6);
+    if (!digits) return '';
+
+    // Systolic values starting 3–9 represent 2-digit pressures (e.g. 95/65), while 1–2 allow 3 digits (120/80).
+    const startsLowTwoDigit = digits[0] >= '3' && digits[0] <= '9';
+    const sysLen = startsLowTwoDigit ? 2 : 3;
+
+    if (digits.length < sysLen) {
+      return digits;
+    }
+    if (digits.length === sysLen) {
+      return isDeleting ? digits : `${digits}/`;
+    }
+    return `${digits.slice(0, sysLen)}/${digits.slice(sysLen, sysLen + 3)}`;
+  }
+
   function parseBpReading(bpText) {
     if (typeof bpText !== 'string' || !bpText.trim()) return null;
     const match = /(\d{2,3})\s*\/\s*(\d{2,3})/.exec(bpText.trim());
@@ -357,6 +386,7 @@
   }
 
   return {
+    formatBpInputValue,
     parseBpReading,
     classifyBpReading,
     buildBpChartModel,

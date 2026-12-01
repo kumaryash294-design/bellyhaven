@@ -886,6 +886,14 @@
       });
 
       test('bp-tracker parses readings, detects >=140/90 preeclampsia alert, and renders SVG chart', () => {
+        assertEqual(bpTrackerMod.formatBpInputValue('12'), '12');
+        assertEqual(bpTrackerMod.formatBpInputValue('120'), '120/');
+        assertEqual(bpTrackerMod.formatBpInputValue('12080'), '120/80');
+        assertEqual(bpTrackerMod.formatBpInputValue('95'), '95/');
+        assertEqual(bpTrackerMod.formatBpInputValue('9565'), '95/65');
+        assertEqual(bpTrackerMod.formatBpInputValue('120', { isDeleting: true }), '120');
+        assertEqual(bpTrackerMod.formatBpInputValue('118/76 mmHg'), '118/76');
+
         assertEqual(bpTrackerMod.parseBpReading('118/76 mmHg').systolic, 118);
         assertEqual(bpTrackerMod.parseBpReading('invalid'), null);
         assertEqual(bpTrackerMod.classifyBpReading(142, 92).level, 'high');
