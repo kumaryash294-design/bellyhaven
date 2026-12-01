@@ -5301,6 +5301,53 @@ a:focus-visible,
   margin-top: 12px;
 }
 
+.live-watch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(198, 152, 83, 0.35);
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(201, 90, 120, 0.08);
+}
+
+.live-watch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+  flex-shrink: 0;
+}
+
+.live-watch-zone {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+@media (min-width: 920px) {
+  .live-watch-pill {
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+}
+
+:root[data-theme="dark"] .live-watch-pill {
+  background: rgba(24, 18, 32, 0.9);
+  border-color: rgba(229, 191, 120, 0.36);
+  color: #F4AFC2;
+}
+
+:root[data-theme="dark"] .live-watch-zone {
+  color: var(--gold-bright);
+}
+
 /* Custom Sleek Scrollbars */
 ::-webkit-scrollbar {
   width: 7px;

@@ -140,8 +140,15 @@
       <section id="tab-progress" class="tab-panel" role="tabpanel" aria-labelledby="nav-progress">
         <!-- Personalized Time-Aware Greeting Banner -->
         <div id="progress-greeting-banner" class="progress-greeting-banner" role="region" aria-label="Personal welcome">
-          <p id="progress-greeting-heading" class="progress-greeting-heading">Hello, Mama &#128149;</p>
-          <p class="progress-greeting-sub">Your calm, private companion &mdash; stored only on this device.</p>
+          <div>
+            <p id="progress-greeting-heading" class="progress-greeting-heading">Hello, Mama &#128149;</p>
+            <p class="progress-greeting-sub">Your calm, private companion &mdash; stored only on this device.</p>
+          </div>
+          <div id="live-watch-pill" class="live-watch-pill" aria-live="off" title="Local time based on your country & timezone">
+            <span class="live-watch-dot" aria-hidden="true"></span>
+            <span id="live-watch-time" class="live-watch-time tabular">--:--</span>
+            <span id="live-watch-zone" class="live-watch-zone"></span>
+          </div>
         </div>
 
         <!-- Postpartum & Newborn Mode Shell (Replaces pregnancy cards cleanly when active) -->

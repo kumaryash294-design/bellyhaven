@@ -131,6 +131,8 @@
     // Progress Dashboard, Milestones & Setup
     dom.progressGreetingBanner = $('progress-greeting-banner');
     dom.progressGreetingHeading = $('progress-greeting-heading');
+    dom.liveWatchTime = $('live-watch-time');
+    dom.liveWatchZone = $('live-watch-zone');
     dom.progressDashboardCard = $('progress-dashboard-card');
     dom.trimesterBadge = $('trimester-badge');
     dom.heroStagePill = $('hero-stage-pill');
@@ -3439,6 +3441,41 @@
     }
   }
 
+  function formatCountryWatchTime(dateObj, includeSeconds = true) {
+    const dt = dateObj instanceof Date ? dateObj : new Date();
+    try {
+      const opts = {
+        hour: '2-digit',
+        minute: '2-digit'
+      };
+      if (includeSeconds) opts.second = '2-digit';
+      return dt.toLocaleTimeString(undefined, opts);
+    } catch (_) {
+      return dt.toTimeString().slice(0, includeSeconds ? 8 : 5);
+    }
+  }
+
+  function getCountryWatchZoneLabel() {
+    try {
+      const parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(new Date());
+      const tzPart = parts.find((p) => p.type === 'timeZoneName');
+      if (tzPart && tzPart.value) return tzPart.value;
+      const resolved = Intl.DateTimeFormat().resolvedOptions();
+      return resolved && resolved.timeZone ? resolved.timeZone.split('/').pop().replace(/_/g, ' ') : '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function updateLiveWatch() {
+    if (dom.liveWatchTime) {
+      dom.liveWatchTime.textContent = formatCountryWatchTime(new Date(), true);
+    }
+    if (dom.liveWatchZone && !dom.liveWatchZone.textContent) {
+      dom.liveWatchZone.textContent = getCountryWatchZoneLabel();
+    }
+  }
+
   function initTheme() {
     applyThemePreference(getThemePreference(), false);
     if (typeof window !== 'undefined' && window.matchMedia) {
@@ -4035,8 +4072,10 @@
           const top = createEl('div', 'bp-reading-top');
           const parsedDate = pt.dateStr ? calc.parseLocalDate(pt.dateStr) : null;
           const dateText = parsedDate ? calc.formatReadableDate(parsedDate) : (pt.dateStr || 'Recent');
+          const timeText = pt.createdAtMs > 0 ? formatCountryWatchTime(new Date(pt.createdAtMs), false) : '';
+          const dateTimeText = timeText ? `${dateText} · ${timeText}` : dateText;
           top.appendChild(
-            createEl('div', 'bp-reading-main', `${pt.systolic}/${pt.diastolic} mmHg · ${dateText}`)
+            createEl('div', 'bp-reading-main', `${pt.systolic}/${pt.diastolic} mmHg · ${dateTimeText}`)
           );
           top.appendChild(createEl('span', 'bp-reading-badge', pt.classification.shortBadge || 'Normal'));
           card.appendChild(top);
@@ -6341,6 +6380,8 @@
   function init() {
     cacheDom();
     initTheme();
+    updateLiveWatch();
+    setInterval(updateLiveWatch, 1000);
     if (state.ai && !state.ai.apiKey) {
       state.ai.provider = 'offline';
     }
