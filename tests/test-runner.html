@@ -903,6 +903,10 @@
         const host = document.createElement('div');
         bpTrackerMod.renderBpChartSvg(host, model);
         assertTrue(Boolean(host.querySelector('svg')));
+        const svgText = host.textContent || '';
+        assertTrue(svgText.includes('144') && svgText.includes('92'));
+        assertEqual(bpTrackerMod.classifyBpReading(135, 40).shortBadge, 'Watch Range');
+        assertTrue(bpTrackerMod.classifyBpReading(135, 40).advice.includes('below 60'));
       });
 
       test('safety-guide filters offline items by query and category accurately', () => {

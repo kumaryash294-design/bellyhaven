@@ -32,6 +32,7 @@
     if (systolic >= 160 || diastolic >= 110) {
       return {
         level: 'severe',
+        shortBadge: 'Urgent BP',
         label: 'Severe Range (≥160/110)',
         advice: 'Urgent: Contact your OB-GYN or Labor & Delivery immediately for evaluation.'
       };
@@ -39,28 +40,35 @@
     if (systolic >= 140 || diastolic >= 90) {
       return {
         level: 'high',
+        shortBadge: 'High BP',
         label: 'Elevated (≥140/90)',
-        advice: 'Elevated reading (≥140/90). Rest quietly for 15 min, re-check, and call your OB-GYN / Care Team.'
+        advice: 'High reading (≥140/90). Rest quietly for 15 min, re-check, and call your OB-GYN / Care Team.'
       };
     }
     if (systolic >= 130 || diastolic >= 80) {
+      const lowBottomNote = diastolic < 60
+        ? ` Upper ${systolic} is slightly elevated (130–139), while lower ${diastolic} is below 60 — hydrate and mention both numbers at your next visit.`
+        : ' Slightly above baseline (130–139 / 80–89). Keep tracking daily and mention at your next prenatal visit.';
       return {
         level: 'borderline',
+        shortBadge: 'Watch Range',
         label: 'Watch Range (130–139 / 80–89)',
-        advice: 'Slightly above baseline. Keep tracking daily and mention at your next prenatal visit.'
+        advice: lowBottomNote.trim()
       };
     }
     if (systolic < 90 || diastolic < 60) {
       return {
         level: 'low',
+        shortBadge: 'Low BP',
         label: 'Low (<90/60)',
-        advice: 'Lower reading (<90/60). Hydrate well, stand up slowly, and call your provider if dizzy.'
+        advice: 'Lower than usual (<90/60). Drink water, stand up slowly, and call your provider if dizzy.'
       };
     }
     return {
       level: 'normal',
+      shortBadge: 'Normal',
       label: 'Normal Maternal Range',
-      advice: 'Within healthy maternal blood pressure range (<130/80).'
+      advice: 'Healthy & balanced reading — both upper (<130) and lower (<80) numbers are normal.'
     };
   }
 
@@ -119,12 +127,17 @@
       return pad.left + (idx / (total - 1)) * plotW;
     };
 
-    const plotted = recent.map((p, idx) => ({
-      ...p,
-      x: Math.round(toX(idx, recent.length) * 10) / 10,
-      ySys: Math.round(toY(p.systolic) * 10) / 10,
-      yDia: Math.round(toY(p.diastolic) * 10) / 10
-    }));
+    const plotted = recent.map((p, idx) => {
+      const prev = idx > 0 ? recent[idx - 1] : null;
+      return {
+        ...p,
+        deltaSys: prev ? p.systolic - prev.systolic : null,
+        deltaDia: prev ? p.diastolic - prev.diastolic : null,
+        x: Math.round(toX(idx, recent.length) * 10) / 10,
+        ySys: Math.round(toY(p.systolic) * 10) / 10,
+        yDia: Math.round(toY(p.diastolic) * 10) / 10
+      };
+    });
 
     const buildPath = (coords, yKey) => {
       if (coords.length === 0) return '';
@@ -182,8 +195,8 @@
     // Horizontal threshold & baseline grid lines
     const plotRight = model.width - model.pad.right;
     [
-      { y: model.threshold140Y, label: '140', color: '#C95A78', dash: '4 3' },
-      { y: model.threshold90Y, label: '90', color: '#8f6b7b', dash: '3 3' }
+      { y: model.threshold140Y, label: '140', tag: 'High limit (140)', color: '#C95A78', dash: '4 3' },
+      { y: model.threshold90Y, label: '90', tag: 'Lower limit (90)', color: '#8f6b7b', dash: '3 3' }
     ].forEach((refLine) => {
       if (refLine.y < model.pad.top || refLine.y > model.height - model.pad.bottom) return;
       svg.appendChild(
@@ -208,6 +221,18 @@
       });
       lbl.textContent = refLine.label;
       svg.appendChild(lbl);
+
+      const rightTag = svgEl('text', {
+        x: plotRight,
+        y: refLine.y - 3,
+        'text-anchor': 'end',
+        'font-size': 8.2,
+        fill: refLine.color,
+        opacity: 0.85,
+        'font-weight': 600
+      });
+      rightTag.textContent = refLine.tag;
+      svg.appendChild(rightTag);
     });
 
     // Systolic & Diastolic paths
@@ -234,14 +259,23 @@
       );
     }
 
-    // Plot points
+    // Plot points + readable inline numbers
+    const labelStep = model.points.length <= 6 ? 1 : 2;
     model.points.forEach((pt, idx) => {
       const isAlert = pt.classification.level === 'high' || pt.classification.level === 'severe';
+      const isLast = idx === model.points.length - 1;
+      const showNumbers = idx % labelStep === 0 || isLast;
+      const textAnchor = model.points.length > 1 && idx === 0
+        ? 'start'
+        : model.points.length > 1 && isLast
+          ? 'end'
+          : 'middle';
+
       svg.appendChild(
         svgEl('circle', {
           cx: pt.x,
           cy: pt.yDia,
-          r: 3.4,
+          r: isLast ? 4 : 3.4,
           fill: isAlert ? '#d9534f' : '#7b8098',
           stroke: '#ffffff',
           'stroke-width': 1.2
@@ -251,12 +285,36 @@
         svgEl('circle', {
           cx: pt.x,
           cy: pt.ySys,
-          r: idx === model.points.length - 1 ? 4.5 : 3.6,
+          r: isLast ? 4.8 : 3.6,
           fill: isAlert ? '#c94652' : '#C95A78',
           stroke: '#ffffff',
           'stroke-width': 1.4
         })
       );
+
+      if (showNumbers) {
+        const sysNum = svgEl('text', {
+          x: pt.x,
+          y: Math.max(model.pad.top + 8, pt.ySys - 7),
+          'text-anchor': textAnchor,
+          'font-size': 9.5,
+          'font-weight': 700,
+          fill: isAlert ? '#b92e3b' : '#8f2d49'
+        });
+        sysNum.textContent = String(pt.systolic);
+        svg.appendChild(sysNum);
+
+        const diaNum = svgEl('text', {
+          x: pt.x,
+          y: Math.min(model.height - model.pad.bottom - 2, pt.yDia + 12),
+          'text-anchor': textAnchor,
+          'font-size': 9.5,
+          'font-weight': 700,
+          fill: isAlert ? '#b92e3b' : '#555a72'
+        });
+        diaNum.textContent = String(pt.diastolic);
+        svg.appendChild(diaNum);
+      }
     });
 
     // First & latest date labels along bottom axis

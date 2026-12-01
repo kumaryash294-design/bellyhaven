@@ -4165,6 +4165,90 @@ a:focus-visible,
   background: #7b8098;
 }
 
+.bp-readings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.bp-reading-card {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  border: 1px solid rgba(216, 107, 133, 0.28);
+  border-left: 4px solid #749f7d;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bp-reading-card.is-watch {
+  border-left-color: #d6892b;
+  background: #fffcf6;
+}
+
+.bp-reading-card.is-high {
+  border-left-color: #c94652;
+  background: #fff6f7;
+}
+
+.bp-reading-card.is-low {
+  border-left-color: #5c9ead;
+  background: #f6fbfd;
+}
+
+.bp-reading-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bp-reading-main {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bp-reading-split {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5b5e78;
+}
+
+.bp-reading-meaning {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.bp-reading-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: #e7f4ea;
+  color: #2f6c3d;
+}
+
+.bp-reading-card.is-watch .bp-reading-badge {
+  background: #fdf2dc;
+  color: #935b12;
+}
+
+.bp-reading-card.is-high .bp-reading-badge {
+  background: #fdebec;
+  color: #a62b38;
+}
+
+.bp-reading-card.is-low .bp-reading-badge {
+  background: #e6f4f8;
+  color: #2c6c7c;
+}
+
 /* ---------------- SAFETY GUIDE, BUMP VAULT & BABY NAMES ---------------- */
 .safety-search-wrap input[type="search"] {
   width: 100%;

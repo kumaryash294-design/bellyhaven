@@ -305,6 +305,7 @@
     dom.bpCallDoctorBtn = $('bp-call-doctor-btn');
     dom.bpChartContainer = $('bp-chart-container');
     dom.bpTrajectoryNote = $('bp-trajectory-note');
+    dom.bpReadingsList = $('bp-readings-list');
 
     // Toolkit Launchers & Modals (Safety Guide, Bump Vault, Baby Names, Privacy PIN)
     dom.openSafetyGuideBtn = $('open-safety-guide-btn');
@@ -3669,6 +3670,45 @@
       dom.bpTrajectoryNote.textContent = model.latest
         ? `${model.latest.classification.label} — ${model.latest.classification.advice}`
         : 'Enter systolic/diastolic BP (e.g. 118/76) when saving Daily Check-In.';
+    }
+    if (dom.bpReadingsList) {
+      dom.bpReadingsList.innerHTML = '';
+      if (model.points && model.points.length > 0) {
+        model.points.slice().reverse().slice(0, 6).forEach((pt) => {
+          const lvl = pt.classification.level;
+          const levelClass = lvl === 'high' || lvl === 'severe'
+            ? 'is-high'
+            : lvl === 'borderline'
+              ? 'is-watch'
+              : lvl === 'low'
+                ? 'is-low'
+                : 'is-normal';
+          const card = createEl('div', `bp-reading-card ${levelClass}`);
+          const top = createEl('div', 'bp-reading-top');
+          const parsedDate = pt.dateStr ? calc.parseLocalDate(pt.dateStr) : null;
+          const dateText = parsedDate ? calc.formatReadableDate(parsedDate) : (pt.dateStr || 'Recent');
+          top.appendChild(
+            createEl('div', 'bp-reading-main', `${pt.systolic}/${pt.diastolic} mmHg · ${dateText}`)
+          );
+          top.appendChild(createEl('span', 'bp-reading-badge', pt.classification.shortBadge || 'Normal'));
+          card.appendChild(top);
+
+          let changeNote = 'First reading';
+          if (pt.deltaSys !== null && pt.deltaDia !== null) {
+            const fmtDelta = (n) => (n > 0 ? `+${n}` : `${n}`);
+            changeNote = `Change vs previous: ${fmtDelta(pt.deltaSys)} top / ${fmtDelta(pt.deltaDia)} bottom`;
+          }
+          card.appendChild(
+            createEl(
+              'div',
+              'bp-reading-split',
+              `Upper (Top): ${pt.systolic} · Lower (Bottom): ${pt.diastolic} · ${changeNote}`
+            )
+          );
+          card.appendChild(createEl('p', 'bp-reading-meaning', pt.classification.advice));
+          dom.bpReadingsList.appendChild(card);
+        });
+      }
     }
   }
 
