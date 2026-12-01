@@ -4099,7 +4099,8 @@
     matches.forEach((item) => {
       const box = createEl('div', 'safety-item');
       const top = createEl('div', 'safety-item-top');
-      top.appendChild(createEl('div', 'safety-item-name', item.name));
+      const titleText = item.emoji ? `${item.emoji} ${item.name}` : item.name;
+      top.appendChild(createEl('div', 'safety-item-name', titleText));
       const badgeClass =
         item.status === 'safe'
           ? 'safety-badge safety-badge-safe'

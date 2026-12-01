@@ -10,6 +10,7 @@
   const ITEMS = [
     {
       id: 'ripe-papaya',
+      emoji: '🥭',
       name: 'Ripe Papaya',
       category: 'food',
       status: 'safe',
@@ -18,6 +19,7 @@
     },
     {
       id: 'unripe-papaya',
+      emoji: '🍈',
       name: 'Unripe / Green Papaya',
       category: 'food',
       status: 'avoid',
@@ -26,6 +28,7 @@
     },
     {
       id: 'pineapple',
+      emoji: '🍍',
       name: 'Fresh Pineapple',
       category: 'food',
       status: 'safe',
@@ -34,6 +37,7 @@
     },
     {
       id: 'paneer-pasteurized',
+      emoji: '🧀',
       name: 'Pasteurized Paneer / Cheddar / Yogurt',
       category: 'food',
       status: 'safe',
@@ -42,6 +46,7 @@
     },
     {
       id: 'unpasteurized-cheese',
+      emoji: '🥛',
       name: 'Unpasteurized Soft Cheese (Brie, Camembert, Queso Fresco)',
       category: 'food',
       status: 'avoid',
@@ -50,6 +55,7 @@
     },
     {
       id: 'cooked-salmon',
+      emoji: '🐟',
       name: 'Cooked Low-Mercury Fish (Salmon, Tilapia, Sardines)',
       category: 'food',
       status: 'safe',
@@ -58,6 +64,7 @@
     },
     {
       id: 'raw-sushi',
+      emoji: '🍣',
       name: 'Raw Sushi / Uncooked Shellfish',
       category: 'food',
       status: 'avoid',
@@ -66,6 +73,7 @@
     },
     {
       id: 'high-mercury-fish',
+      emoji: '🦈',
       name: 'High-Mercury Fish (King Mackerel, Swordfish, Bigeye Tuna)',
       category: 'food',
       status: 'avoid',
@@ -74,6 +82,7 @@
     },
     {
       id: 'cooked-eggs',
+      emoji: '🍳',
       name: 'Fully Cooked Eggs (Firm Yolk & White)',
       category: 'food',
       status: 'safe',
@@ -82,6 +91,7 @@
     },
     {
       id: 'runny-eggs',
+      emoji: '🥚',
       name: 'Raw / Runny Eggs & Homemade Mayo/Tiramisu',
       category: 'food',
       status: 'avoid',
@@ -90,6 +100,7 @@
     },
     {
       id: 'deli-meats',
+      emoji: '🌭',
       name: 'Cold Deli / Luncheon Meats & Hot Dogs',
       category: 'food',
       status: 'limit',
@@ -98,6 +109,7 @@
     },
     {
       id: 'dates-dry-fruits',
+      emoji: '🥜',
       name: 'Dates, Almonds, Walnuts & Chia Seeds',
       category: 'food',
       status: 'safe',
@@ -106,6 +118,7 @@
     },
     {
       id: 'caffeine-coffee',
+      emoji: '☕',
       name: 'Coffee, Espresso & Black Tea',
       category: 'drinks',
       status: 'limit',
@@ -114,6 +127,7 @@
     },
     {
       id: 'ginger-peppermint-tea',
+      emoji: '🍵',
       name: 'Ginger, Mint & Rooibos Tea',
       category: 'drinks',
       status: 'safe',
@@ -122,6 +136,7 @@
     },
     {
       id: 'untested-herbal-teas',
+      emoji: '🫖',
       name: 'Hibiscus, Senna & Concentrated Herbal Blends',
       category: 'drinks',
       status: 'avoid',
@@ -130,6 +145,7 @@
     },
     {
       id: 'alcohol',
+      emoji: '🍷',
       name: 'Alcohol (Wine, Beer, Cocktails)',
       category: 'drinks',
       status: 'avoid',
@@ -138,6 +154,7 @@
     },
     {
       id: 'coconut-water',
+      emoji: '🥥',
       name: 'Pasteurized Coconut Water & Coconut Milk',
       category: 'drinks',
       status: 'safe',
@@ -146,6 +163,7 @@
     },
     {
       id: 'acetaminophen',
+      emoji: '💊',
       name: 'Acetaminophen / Paracetamol (Pain & Fever)',
       category: 'meds',
       status: 'limit',
@@ -154,6 +172,7 @@
     },
     {
       id: 'ibuprofen-nsaids',
+      emoji: '🩺',
       name: 'Ibuprofen / Naproxen / High-Dose NSAIDs',
       category: 'meds',
       status: 'avoid',
@@ -162,6 +181,7 @@
     },
     {
       id: 'antacids-calcium',
+      emoji: '🫧',
       name: 'Calcium Carbonate Antacids & Famotidine',
       category: 'meds',
       status: 'limit',
@@ -170,6 +190,7 @@
     },
     {
       id: 'retinol-skincare',
+      emoji: '🧪',
       name: 'Retinol, Retinoids & Isotretinoin',
       category: 'meds',
       status: 'avoid',
@@ -178,6 +199,7 @@
     },
     {
       id: 'safe-skincare',
+      emoji: '🧴',
       name: 'Azelaic Acid, Vitamin C, Hyaluronic Acid & Mineral SPF',
       category: 'meds',
       status: 'safe',
@@ -186,6 +208,7 @@
     },
     {
       id: 'hot-tubs-sauna',
+      emoji: '♨️',
       name: 'Hot Tubs, Saunas & Overheating Baths',
       category: 'meds',
       status: 'avoid',
@@ -194,6 +217,7 @@
     },
     {
       id: 'air-travel',
+      emoji: '✈️',
       name: 'Domestic & Short-Haul Air Travel',
       category: 'meds',
       status: 'limit',

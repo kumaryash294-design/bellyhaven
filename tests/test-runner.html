@@ -930,6 +930,7 @@
         const medsAvoid = safetyMod.searchSafetyGuide('ibuprofen', 'meds');
         assertEqual(medsAvoid.length, 1);
         assertEqual(medsAvoid[0].status, 'avoid');
+        assertTrue(safetyMod.ITEMS.every((i) => typeof i.emoji === 'string' && i.emoji.length > 0));
       });
 
       test('postpartum module calculates newborn age, feeds, and wet/dirty diapers cleanly', () => {
