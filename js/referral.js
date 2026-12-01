@@ -232,6 +232,20 @@
     };
   }
 
+  function getShortDiscountHint(refState) {
+    const offer = getEffectiveFullPassOffer(refState);
+    if (offer.isFree) {
+      return '✨ Full Journey Pass unlocked FREE via 3 Paid Friends!';
+    }
+    if (offer.tier === 'paid_1_friend' || offer.tier === 'friend_invite') {
+      return '🎁 $14.99 ($5 off) unlocked! 3 Paid Friends = FREE Forever';
+    }
+    if (offer.tier === 'buddy_share') {
+      return '🎁 Buddy Share active: $17.99 ($2 off) · 1 Paid Friend = $14.99 · 3 Paid = FREE';
+    }
+    return '🎁 Share app = $17.99 ($2 off) · 1 Paid Friend = $14.99 · 3 Paid = FREE';
+  }
+
   return {
     REFERRAL_STORAGE_KEY,
     DEFAULT_APP_URL,
@@ -247,6 +261,7 @@
     syncPaidReferrals,
     buildShareUrl,
     buildReferralShareMessage,
-    getEffectiveFullPassOffer
+    getEffectiveFullPassOffer,
+    getShortDiscountHint
   };
 });

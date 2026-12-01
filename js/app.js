@@ -1092,6 +1092,9 @@
 
     overlay.appendChild(lockNote);
     overlay.appendChild(unlockBtn);
+    if (referralMod) {
+      overlay.appendChild(createEl('p', 'pro-discount-hint', referralMod.getShortDiscountHint(referralState)));
+    }
     lockedWrap.appendChild(blurredItems);
     lockedWrap.appendChild(overlay);
     list.appendChild(lockedWrap);
@@ -2960,9 +2963,10 @@
       dom.browseWeeksLockBadge.textContent = pro ? 'PRO ✨' : 'PRO 🔒';
     }
     if (dom.babyNoteDrawerHint) {
+      const hintLine = referralMod ? ` · ${referralMod.getShortDiscountHint(referralState)}` : '';
       dom.babyNoteDrawerHint.textContent = pro
         ? 'Tap any week (4–40) to read & listen to Baby’s weekly letter.'
-        : `Week ${currentNoteWeek} is free. Tap any locked week to unlock all 40 weeks with Blossom PRO.`;
+        : `Week ${currentNoteWeek} is free. Tap any locked week to unlock all 40 weeks${hintLine}`;
     }
     if (dom.babyNoteCurrentWeekBtn) {
       dom.babyNoteCurrentWeekBtn.hidden = !pro || activeDisplayWeek === currentNoteWeek;
@@ -3581,6 +3585,10 @@
     referralState = referralMod.recordShareAction(undefined, userName);
     renderReferralUi();
     renderBlossomUi();
+    renderKickHistory();
+    renderBabyNames();
+    renderBabyNoteCard(getCurrentStats(), true);
+    renderPhotoVault();
     selectBlossomPlan(selectedBlossomPlanId);
     if (!prevUnlocked) {
       showToast('Thank you for sharing 💕 Buddy Share ($17.99 · $2 Off) unlocked!');
@@ -3607,9 +3615,10 @@
       dom.settingsBlossomBadge.textContent = unlocked ? 'Blossom Active ✨' : 'PRO';
     }
     if (dom.settingsBlossomDesc) {
+      const shortHint = referralMod ? ` ${referralMod.getShortDiscountHint(referralState)}` : '';
       dom.settingsBlossomDesc.textContent = unlocked
         ? `Unlocked${receipt && receipt.planTitle ? ` (${receipt.planTitle})` : ''} — Unlimited Haven AI, PDF doctor reports & 1-page Birth Plan exports.`
-        : 'Unlock unlimited 24/7 Haven AI chat, PDF doctor summaries, and 1-page birth plan exports.';
+        : `Unlock unlimited Haven AI chat, PDF doctor reports & Birth Plan exports.${shortHint}`;
     }
     if (dom.settingsUpgradeBlossomBtn) {
       dom.settingsUpgradeBlossomBtn.textContent = unlocked ? 'Blossom Unlocked ✨' : 'Upgrade to Blossom ✨';
@@ -4126,9 +4135,10 @@
     if (!dom.photoVaultGrid) return;
     const pro = isBlossomPro();
     if (dom.photoVaultLimitNote) {
+      const vaultHint = referralMod ? ` · ${referralMod.getShortDiscountHint(referralState)}` : '';
       dom.photoVaultLimitNote.textContent = pro
         ? 'Blossom PRO active: unlimited private Bump & Ultrasound keepsakes on this device.'
-        : `Stored strictly on this device (${vaultPhotosCache.length}/${vaultMod ? vaultMod.FREE_VAULT_PHOTO_LIMIT : 3} Free photos).`;
+        : `Stored strictly on this device (${vaultPhotosCache.length}/${vaultMod ? vaultMod.FREE_VAULT_PHOTO_LIMIT : 3} Free photos)${vaultHint}`;
     }
 
     dom.photoVaultGrid.innerHTML = '';
@@ -4227,6 +4237,9 @@
       openBlossomPaywall(BABY_NAMES_PAYWALL_MSG);
     });
     card.appendChild(btn);
+    if (referralMod) {
+      card.appendChild(createEl('p', 'pro-discount-hint', referralMod.getShortDiscountHint(referralState)));
+    }
     return card;
   }
 

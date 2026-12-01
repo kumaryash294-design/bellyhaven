@@ -1101,6 +1101,7 @@
         const inbound = referralMod.applyInboundReferralFromSearch('?ref=EMILY-8X2Q', mem, 'Maya');
         assertEqual(inbound.applied, true);
         assertEqual(referralMod.getEffectiveFullPassOffer(inbound.state).amount, '14.99');
+        assertTrue(referralMod.getShortDiscountHint(inbound.state).includes('$14.99'));
       });
 
       const resultsList = document.getElementById('results');

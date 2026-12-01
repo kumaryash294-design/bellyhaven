@@ -5061,6 +5061,14 @@ a:focus-visible,
   color: #6b4e60;
 }
 
+.pro-discount-hint {
+  margin: 7px 0 0 !important;
+  font-size: 11.5px !important;
+  font-weight: 600;
+  color: #9e435d !important;
+  line-height: 1.4;
+}
+
 /* ---------------- PRINT / PDF CLINICAL REPORT ---------------- */
 .print-report {
   display: none;
