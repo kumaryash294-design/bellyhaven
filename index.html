@@ -1467,47 +1467,63 @@
   <div id="baby-names-modal" class="modal-backdrop care-sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="baby-names-title" hidden>
     <div class="modal-card care-sheet-card">
       <div class="care-sheet-header">
-        <div class="card-header-row" style="margin-bottom: 6px;">
+        <div class="card-header-row" style="margin-bottom: 8px;">
           <div>
             <span class="eyebrow">Calm &amp; Connection</span>
-            <h2 id="baby-names-title">Baby Name Shortlist &#128118;</h2>
+            <h2 id="baby-names-title">Baby Names &amp; Shortlist &#128118;</h2>
           </div>
           <button type="button" id="close-baby-names-btn" class="icon-btn" aria-label="Close Baby Names">&times;</button>
         </div>
+        <div id="baby-names-view-tabs" class="bname-view-tabs" role="tablist" aria-label="Baby names mode">
+          <button type="button" id="baby-names-tab-explore" class="bname-view-tab is-active" data-name-view="explore" role="tab" aria-selected="true">&#10024; Explore A&#8211;Z</button>
+          <button type="button" id="baby-names-tab-shortlist" class="bname-view-tab" data-name-view="shortlist" role="tab" aria-selected="false">&#10084;&#65039; My Shortlist (<span id="baby-names-saved-badge">0</span>)</button>
+        </div>
         <div id="baby-names-filter-group" class="chip-group" role="group" aria-label="Filter baby names">
           <button type="button" class="choice-chip is-selected" data-name-filter="all">All</button>
-          <button type="button" class="choice-chip" data-name-filter="favorites">&#10084;&#65039; Favorites</button>
           <button type="button" class="choice-chip" data-name-filter="girl">Girl</button>
           <button type="button" class="choice-chip" data-name-filter="boy">Boy</button>
           <button type="button" class="choice-chip" data-name-filter="neutral">Neutral</button>
+          <button type="button" class="choice-chip" data-name-filter="favorites">&#10084;&#65039; Favorites</button>
         </div>
       </div>
       <div class="care-sheet-body">
-        <form id="baby-names-form" class="card care-subcard" style="margin-bottom: 12px;">
-          <div class="form-grid-2">
-            <div class="form-row">
-              <label for="baby-name-input">Name</label>
-              <input type="text" id="baby-name-input" maxlength="40" placeholder="e.g. Aria" required>
+        <div id="baby-names-explore-panel">
+          <div class="bname-explore-toolbar">
+            <label for="baby-names-search-input" class="sr-only">Search baby names or meanings</label>
+            <input type="search" id="baby-names-search-input" class="bname-search-input" maxlength="40" placeholder="Search name or meaning (e.g. light, Aarav)...">
+            <button type="button" id="baby-names-custom-jump-btn" class="btn care-btn-outline bname-custom-jump-btn">+ Custom</button>
+          </div>
+          <div id="baby-names-alpha-bar" class="bname-alpha-bar" role="group" aria-label="Browse names by first letter A to Z"></div>
+          <p id="baby-names-explore-status" class="helper-text bname-explore-status"></p>
+          <div id="baby-names-directory-list" class="history-list"></div>
+        </div>
+        <div id="baby-names-shortlist-panel" hidden>
+          <form id="baby-names-form" class="card care-subcard" style="margin-bottom: 12px;">
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="baby-name-input">Add Custom Name</label>
+                <input type="text" id="baby-name-input" maxlength="40" placeholder="e.g. Aria" required>
+              </div>
+              <div class="form-row">
+                <label for="baby-name-category">Category</label>
+                <select id="baby-name-category">
+                  <option value="neutral">Neutral</option>
+                  <option value="girl">Girl</option>
+                  <option value="boy">Boy</option>
+                </select>
+              </div>
             </div>
             <div class="form-row">
-              <label for="baby-name-category">Category</label>
-              <select id="baby-name-category">
-                <option value="neutral">Neutral</option>
-                <option value="girl">Girl</option>
-                <option value="boy">Boy</option>
-              </select>
+              <label for="baby-name-meaning">Meaning or Note (optional)</label>
+              <input type="text" id="baby-name-meaning" maxlength="120" placeholder="e.g. Melody / Noble">
             </div>
-          </div>
-          <div class="form-row">
-            <label for="baby-name-meaning">Meaning or Note (optional)</label>
-            <input type="text" id="baby-name-meaning" maxlength="120" placeholder="e.g. Melody / Noble">
-          </div>
-          <div class="btn-group">
-            <button type="submit" class="btn care-btn-rose">Add to Shortlist</button>
-            <button type="button" id="share-baby-names-btn" class="btn care-btn-outline">Share Favorites</button>
-          </div>
-        </form>
-        <div id="baby-names-list" class="history-list"></div>
+            <div class="btn-group">
+              <button type="submit" class="btn care-btn-rose">Add to Shortlist</button>
+              <button type="button" id="share-baby-names-btn" class="btn care-btn-outline">Share Favorites</button>
+            </div>
+          </form>
+          <div id="baby-names-list" class="history-list"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1580,6 +1596,7 @@
   <script src="./js/bp-tracker.js"></script>
   <script src="./js/safety-guide.js"></script>
   <script src="./js/postpartum.js"></script>
+  <script src="./js/baby-names-data.js"></script>
   <script src="./js/haven-vault.js"></script>
   <script src="./js/blossom-paywall.js"></script>
   <script src="./js/app.js"></script>

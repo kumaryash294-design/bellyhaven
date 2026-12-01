@@ -69,10 +69,11 @@
   <script src="../js/bp-tracker.js"></script>
   <script src="../js/safety-guide.js"></script>
   <script src="../js/postpartum.js"></script>
+  <script src="../js/baby-names-data.js"></script>
   <script src="../js/haven-vault.js"></script>
   <script src="../js/blossom-paywall.js"></script>
   <script>
-    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod) {
+    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod) {
       'use strict';
 
       const tests = [];
@@ -980,6 +981,39 @@
         assertEqual(vaultMod.filterBabyNames(saved, 'boy').length, 0);
       });
 
+      test('baby-names-data exposes all 26 A-Z letters with A,K,M,R,S Free and B-Z PRO', () => {
+        assertEqual(babyNamesDirMod.ALL_LETTERS.length, 26);
+        assertEqual(babyNamesDirMod.FREE_LETTERS.join(','), 'A,K,M,R,S');
+        assertEqual(babyNamesDirMod.isLetterUnlocked('a', false), true);
+        assertEqual(babyNamesDirMod.isLetterUnlocked('S', false), true);
+        assertEqual(babyNamesDirMod.isLetterUnlocked('Z', false), false);
+        assertEqual(babyNamesDirMod.isLetterUnlocked('Z', true), true);
+
+        const freeA = babyNamesDirMod.getLetterEntries('A', { category: 'girl', isPro: false });
+        assertEqual(freeA.unlocked, true);
+        assertTrue(freeA.names.length >= 3);
+        assertTrue(freeA.names.every((n) => n.category === 'girl'));
+
+        const lockedZ = babyNamesDirMod.getLetterEntries('Z', { category: 'all', isPro: false });
+        assertEqual(lockedZ.unlocked, false);
+        assertEqual(lockedZ.names.length, 0);
+        assertTrue(lockedZ.totalCount >= 5);
+        assertEqual(lockedZ.teasers.length, 2);
+
+        const proZ = babyNamesDirMod.getLetterEntries('Z', { category: 'boy', isPro: true });
+        assertEqual(proZ.unlocked, true);
+        assertTrue(proZ.names.length >= 3);
+
+        const freeSearch = babyNamesDirMod.searchDirectory('Zara', { isPro: false });
+        assertEqual(freeSearch.matches.length, 0);
+        assertEqual(freeSearch.lockedCount, 1);
+        assertEqual(freeSearch.lockedLetters.join(','), 'Z');
+
+        const proSearch = babyNamesDirMod.searchDirectory('Zara', { isPro: true });
+        assertEqual(proSearch.matches.length, 1);
+        assertEqual(proSearch.lockedCount, 0);
+      });
+
       const resultsList = document.getElementById('results');
       const summaryEl = document.getElementById('summary');
 
@@ -1016,7 +1050,8 @@
       window.BellyHavenBpTracker,
       window.BellyHavenSafetyGuide,
       window.BellyHavenPostpartum,
-      window.BellyHavenVault
+      window.BellyHavenVault,
+      window.BellyHavenBabyNames
     );
   </script>
 </body>

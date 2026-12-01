@@ -1,4 +1,4 @@
-(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod) {
+(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools, bpTrackerMod, safetyMod, postpartumMod, vaultMod, babyNamesDirMod) {
   'use strict';
 
   const RING_RADIUS = 56;
@@ -47,10 +47,14 @@
   let activeVitalsTab = 'weight';
   let activeSafetyCategory = 'all';
   let activeNameFilter = 'all';
+  let activeNameView = 'explore';
+  let activeNameLetter = 'A';
   let selectedPpMood = '';
   let enteredPinBuffer = '';
   const PHOTO_VAULT_PAYWALL_MSG =
     'Unlock unlimited private Bump & Ultrasound Vault storage with BellyHaven Blossom PRO.';
+  const BABY_NAMES_PAYWALL_MSG =
+    'Unlock all 26 A–Z curated Baby Name letters (Girl, Boy & Neutral) with BellyHaven Blossom PRO.';
   const soundEngine = soundMod ? soundMod.createSoundEngine() : null;
   const speechReader = babyNotesMod ? babyNotesMod.createSpeechReader() : null;
   let confettiAnimationId = null;
@@ -331,7 +335,18 @@
     dom.babyNamesTileCount = $('baby-names-tile-count');
     dom.babyNamesModal = $('baby-names-modal');
     dom.closeBabyNamesBtn = $('close-baby-names-btn');
+    dom.babyNamesViewTabs = $('baby-names-view-tabs');
+    dom.babyNamesTabExplore = $('baby-names-tab-explore');
+    dom.babyNamesTabShortlist = $('baby-names-tab-shortlist');
+    dom.babyNamesSavedBadge = $('baby-names-saved-badge');
     dom.babyNamesFilterGroup = $('baby-names-filter-group');
+    dom.babyNamesExplorePanel = $('baby-names-explore-panel');
+    dom.babyNamesSearchInput = $('baby-names-search-input');
+    dom.babyNamesCustomJumpBtn = $('baby-names-custom-jump-btn');
+    dom.babyNamesAlphaBar = $('baby-names-alpha-bar');
+    dom.babyNamesExploreStatus = $('baby-names-explore-status');
+    dom.babyNamesDirectoryList = $('baby-names-directory-list');
+    dom.babyNamesShortlistPanel = $('baby-names-shortlist-panel');
     dom.babyNamesForm = $('baby-names-form');
     dom.babyNameInput = $('baby-name-input');
     dom.babyNameCategory = $('baby-name-category');
@@ -3451,6 +3466,7 @@
     renderBlossomUi();
     renderProgress();
     renderKickHistory();
+    renderBabyNames();
     startPastelConfetti();
     showToast(
       `Welcome to BellyHaven Blossom ✨ (${receipt && receipt.planTitle ? receipt.planTitle : 'Unlocked'})`
@@ -3974,21 +3990,180 @@
     if (dom.photoVaultModal) dom.photoVaultModal.hidden = true;
   }
 
-  function renderBabyNames() {
-    if (!vaultMod) return;
-    if (dom.babyNamesTileCount) {
-      const favCount = babyNamesList.filter((n) => n.favorite).length;
-      dom.babyNamesTileCount.textContent = babyNamesList.length > 0
-        ? `${babyNamesList.length} saved (${favCount} ❤️)`
-        : 'Shortlist & meanings';
+  function buildBabyNamesProCard(title, bodyText) {
+    const card = createEl('div', 'bname-pro-upsell');
+    card.appendChild(createEl('h3', null, title));
+    card.appendChild(createEl('p', null, bodyText));
+    const btn = createEl('button', 'btn care-btn-rose', 'Unlock All A–Z Letters (Blossom PRO ✨)');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      openBlossomPaywall(BABY_NAMES_PAYWALL_MSG);
+    });
+    card.appendChild(btn);
+    return card;
+  }
+
+  function buildDirectoryRow(entry, savedMap, isTeaser = false) {
+    const row = createEl('div', `history-item bname-dir-item${isTeaser ? ' bname-teaser-row' : ''}`);
+    const main = createEl('div', 'history-item-main');
+    const head = createEl('div', 'bname-dir-head');
+    head.appendChild(createEl('span', 'history-item-title', entry.name));
+
+    const catText = entry.category === 'girl' ? 'Girl' : entry.category === 'boy' ? 'Boy' : 'Neutral';
+    const catPill = createEl('span', `bname-cat-pill is-${entry.category}`, catText);
+    head.appendChild(catPill);
+    if (entry.origin && !isTeaser) {
+      head.appendChild(createEl('span', 'bname-origin-tag', entry.origin));
     }
-    if (!dom.babyNamesList) return;
+    main.appendChild(head);
+    main.appendChild(
+      createEl(
+        'div',
+        'history-item-meta',
+        isTeaser ? 'Meaning & 1-tap shortlist save included in Blossom PRO' : entry.meaning
+      )
+    );
+    row.appendChild(main);
+
+    if (isTeaser) {
+      const lockBtn = createEl('button', 'bname-toggle-btn', '🔒 PRO');
+      lockBtn.type = 'button';
+      lockBtn.setAttribute('aria-label', `Unlock ${entry.name} with Blossom PRO`);
+      lockBtn.addEventListener('click', () => {
+        openBlossomPaywall(BABY_NAMES_PAYWALL_MSG);
+      });
+      row.appendChild(lockBtn);
+      return row;
+    }
+
+    const isSaved = savedMap.has(entry.name.toLowerCase());
+    const saveBtn = createEl('button', `bname-save-btn${isSaved ? ' is-saved' : ''}`, isSaved ? '✓ Saved' : '+ Save');
+    saveBtn.type = 'button';
+    saveBtn.setAttribute('aria-label', isSaved ? `Remove ${entry.name} from shortlist` : `Save ${entry.name} to shortlist`);
+    saveBtn.addEventListener('click', () => {
+      if (!vaultMod) return;
+      const key = entry.name.toLowerCase();
+      if (savedMap.has(key)) {
+        babyNamesList = vaultMod.saveBabyNames(babyNamesList.filter((n) => n.name.toLowerCase() !== key));
+        showToast(`${entry.name} removed from shortlist`);
+      } else {
+        const res = vaultMod.addBabyName(babyNamesList, {
+          name: entry.name,
+          category: entry.category,
+          meaning: entry.origin ? `${entry.meaning} (${entry.origin})` : entry.meaning,
+          favorite: true
+        });
+        if (res.added) {
+          babyNamesList = vaultMod.saveBabyNames(res.list);
+          showToast(`${entry.name} saved to shortlist ❤️`);
+        }
+      }
+      renderBabyNames();
+    });
+    row.appendChild(saveBtn);
+    return row;
+  }
+
+  function renderBabyNamesDirectory() {
+    if (!babyNamesDirMod || !dom.babyNamesAlphaBar || !dom.babyNamesDirectoryList) return;
+    const isPro = isBlossomPro();
+    const query = dom.babyNamesSearchInput ? dom.babyNamesSearchInput.value.trim() : '';
+    const dirCat =
+      activeNameFilter === 'girl' || activeNameFilter === 'boy' || activeNameFilter === 'neutral'
+        ? activeNameFilter
+        : 'all';
+
+    dom.babyNamesAlphaBar.innerHTML = '';
+    babyNamesDirMod.ALL_LETTERS.forEach((letter) => {
+      const unlocked = babyNamesDirMod.isLetterUnlocked(letter, isPro);
+      const pill = createEl(
+        'button',
+        `bname-alpha-pill${!query && activeNameLetter === letter ? ' is-selected' : ''}${unlocked ? '' : ' is-locked'}`
+      );
+      pill.type = 'button';
+      pill.dataset.nameLetter = letter;
+      pill.appendChild(document.createTextNode(letter));
+      if (!unlocked) {
+        pill.appendChild(createEl('span', null, '🔒'));
+      }
+      pill.setAttribute(
+        'aria-label',
+        unlocked ? `Browse names starting with ${letter}` : `Letter ${letter} (Blossom PRO)`
+      );
+      dom.babyNamesAlphaBar.appendChild(pill);
+    });
+
+    const savedMap = new Map(babyNamesList.map((item) => [item.name.toLowerCase(), item]));
+    dom.babyNamesDirectoryList.innerHTML = '';
+
+    if (query) {
+      const searchRes = babyNamesDirMod.searchDirectory(query, { category: dirCat, isPro });
+      if (dom.babyNamesExploreStatus) {
+        dom.babyNamesExploreStatus.textContent = isPro
+          ? `Found ${searchRes.matches.length} matching name(s) across A–Z.`
+          : `Showing ${searchRes.matches.length} match(es) in Free letters (A, K, M, R, S).`;
+      }
+      if (searchRes.matches.length === 0 && searchRes.lockedCount === 0) {
+        dom.babyNamesDirectoryList.appendChild(
+          createEl('div', 'empty-state', 'No matching names found. Try another keyword or tap "+ Custom" to add your own!')
+        );
+        return;
+      }
+      searchRes.matches.forEach((entry) => {
+        dom.babyNamesDirectoryList.appendChild(buildDirectoryRow(entry, savedMap, false));
+      });
+      if (!isPro && searchRes.lockedCount > 0) {
+        dom.babyNamesDirectoryList.appendChild(
+          buildBabyNamesProCard(
+            `${searchRes.lockedCount} more match(es) in Blossom PRO letters`,
+            `Matches also found under letter(s): ${searchRes.lockedLetters.join(', ')}. Unlock all 26 A–Z letters & 1-tap saving.`
+          )
+        );
+      }
+      return;
+    }
+
+    const res = babyNamesDirMod.getLetterEntries(activeNameLetter, { category: dirCat, isPro });
+    if (res.unlocked) {
+      if (dom.babyNamesExploreStatus) {
+        dom.babyNamesExploreStatus.textContent = isPro
+          ? `Letter ${res.letter} · ${res.names.length} curated names ✨ (All A–Z unlocked)`
+          : `Letter ${res.letter} (Free) · ${res.names.length} curated names · Free letters: A, K, M, R, S`;
+      }
+      if (res.names.length === 0) {
+        dom.babyNamesDirectoryList.appendChild(
+          createEl('div', 'empty-state', `No ${dirCat} names listed under ${res.letter} yet. Switch filter to All or add a custom name.`)
+        );
+        return;
+      }
+      res.names.forEach((entry) => {
+        dom.babyNamesDirectoryList.appendChild(buildDirectoryRow(entry, savedMap, false));
+      });
+      return;
+    }
+
+    if (dom.babyNamesExploreStatus) {
+      dom.babyNamesExploreStatus.textContent = `Letter ${res.letter} includes ${res.totalCount} curated Girl & Boy names in Blossom PRO.`;
+    }
+    res.teasers.forEach((entry) => {
+      dom.babyNamesDirectoryList.appendChild(buildDirectoryRow(entry, savedMap, true));
+    });
+    dom.babyNamesDirectoryList.appendChild(
+      buildBabyNamesProCard(
+        `Unlock Letter "${res.letter}" & All 26 A–Z Names`,
+        `Free includes top letters A, K, M, R, S plus unlimited custom names. Upgrade to Blossom PRO to explore and save from all 26 A–Z Girl, Boy & Neutral collections.`
+      )
+    );
+  }
+
+  function renderBabyNamesShortlist() {
+    if (!vaultMod || !dom.babyNamesList) return;
     const filtered = vaultMod.filterBabyNames(babyNamesList, activeNameFilter);
     dom.babyNamesList.innerHTML = '';
 
     if (filtered.length === 0) {
       dom.babyNamesList.appendChild(
-        createEl('div', 'empty-state', 'No baby names in this view yet. Add a favorite above!')
+        createEl('div', 'empty-state', 'No baby names saved in this filter yet. Pick names from Explore A–Z or add your own above!')
       );
       return;
     }
@@ -4036,6 +4211,34 @@
       row.appendChild(actions);
       dom.babyNamesList.appendChild(row);
     });
+  }
+
+  function renderBabyNames() {
+    if (!vaultMod) return;
+    if (dom.babyNamesTileCount) {
+      const favCount = babyNamesList.filter((n) => n.favorite).length;
+      dom.babyNamesTileCount.textContent = babyNamesList.length > 0
+        ? `${babyNamesList.length} saved (${favCount} ❤️)`
+        : 'Explore A–Z & save';
+    }
+    if (dom.babyNamesSavedBadge) {
+      dom.babyNamesSavedBadge.textContent = String(babyNamesList.length);
+    }
+
+    const isExplore = activeNameView === 'explore';
+    if (dom.babyNamesExplorePanel) dom.babyNamesExplorePanel.hidden = !isExplore;
+    if (dom.babyNamesShortlistPanel) dom.babyNamesShortlistPanel.hidden = isExplore;
+    if (dom.babyNamesTabExplore) {
+      dom.babyNamesTabExplore.classList.toggle('is-active', isExplore);
+      dom.babyNamesTabExplore.setAttribute('aria-selected', isExplore ? 'true' : 'false');
+    }
+    if (dom.babyNamesTabShortlist) {
+      dom.babyNamesTabShortlist.classList.toggle('is-active', !isExplore);
+      dom.babyNamesTabShortlist.setAttribute('aria-selected', !isExplore ? 'true' : 'false');
+    }
+
+    renderBabyNamesDirectory();
+    renderBabyNamesShortlist();
   }
 
   function openBabyNamesModal() {
@@ -5062,11 +5265,49 @@
         if (e.target === dom.babyNamesModal) closeBabyNamesModal();
       });
     }
+    if (dom.babyNamesViewTabs) {
+      dom.babyNamesViewTabs.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-name-view]');
+        if (!tab) return;
+        activeNameView = tab.dataset.nameView === 'shortlist' ? 'shortlist' : 'explore';
+        if (activeNameView === 'explore' && activeNameFilter === 'favorites') {
+          activeNameFilter = 'all';
+          if (dom.babyNamesFilterGroup) {
+            dom.babyNamesFilterGroup.querySelectorAll('.choice-chip').forEach((btn) => {
+              btn.classList.toggle('is-selected', btn.dataset.nameFilter === 'all');
+            });
+          }
+        }
+        renderBabyNames();
+      });
+    }
+    if (dom.babyNamesAlphaBar) {
+      dom.babyNamesAlphaBar.addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-name-letter]');
+        if (!pill) return;
+        activeNameLetter = pill.dataset.nameLetter || 'A';
+        if (dom.babyNamesSearchInput) dom.babyNamesSearchInput.value = '';
+        renderBabyNamesDirectory();
+      });
+    }
+    if (dom.babyNamesSearchInput) {
+      dom.babyNamesSearchInput.addEventListener('input', renderBabyNamesDirectory);
+    }
+    if (dom.babyNamesCustomJumpBtn) {
+      dom.babyNamesCustomJumpBtn.addEventListener('click', () => {
+        activeNameView = 'shortlist';
+        renderBabyNames();
+        if (dom.babyNameInput) dom.babyNameInput.focus();
+      });
+    }
     if (dom.babyNamesFilterGroup) {
       dom.babyNamesFilterGroup.addEventListener('click', (e) => {
         const chip = e.target.closest('[data-name-filter]');
         if (!chip) return;
         activeNameFilter = chip.dataset.nameFilter || 'all';
+        if (activeNameFilter === 'favorites') {
+          activeNameView = 'shortlist';
+        }
         dom.babyNamesFilterGroup.querySelectorAll('.choice-chip').forEach((btn) => {
           btn.classList.toggle('is-selected', btn.dataset.nameFilter === activeNameFilter);
         });
@@ -5088,6 +5329,7 @@
         babyNamesList = vaultMod.saveBabyNames(res.list);
         if (dom.babyNameInput) dom.babyNameInput.value = '';
         if (dom.babyNameMeaning) dom.babyNameMeaning.value = '';
+        activeNameView = 'shortlist';
         renderBabyNames();
         showToast(`${res.item.name} added to shortlist`);
       });
@@ -5398,5 +5640,6 @@
   window.BellyHavenBpTracker,
   window.BellyHavenSafetyGuide,
   window.BellyHavenPostpartum,
-  window.BellyHavenVault
+  window.BellyHavenVault,
+  window.BellyHavenBabyNames
 );
