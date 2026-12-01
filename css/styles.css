@@ -2700,7 +2700,7 @@ a:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
   min-width: 0;
   padding: 10px 8px;
@@ -2709,6 +2709,11 @@ a:focus-visible,
   text-align: center;
   text-decoration: none;
   box-sizing: border-box;
+}
+
+.partner-share-icon {
+  display: block;
+  flex-shrink: 0;
 }
 
 .partner-share-btn.is-sms {
