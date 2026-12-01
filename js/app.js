@@ -1340,7 +1340,8 @@
 
       const parsed = calc.parseLocalDate(entry.dateStr);
       const dateLabel = parsed ? calc.formatReadableDate(parsed) : entry.dateStr;
-      const titleParts = [dateLabel];
+      const timeLabel = entry.createdAtMs > 0 ? formatCountryWatchTime(new Date(entry.createdAtMs), false) : '';
+      const titleParts = [timeLabel ? `${dateLabel} · ${timeLabel}` : dateLabel];
       if (entry.mood) titleParts.push(`· ${entry.mood}`);
       if (entry.weight) titleParts.push(`· ${entry.weight}`);
       if (entry.bp) titleParts.push(`· BP ${entry.bp}`);
