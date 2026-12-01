@@ -131,6 +131,7 @@
     // Progress Dashboard, Milestones & Setup
     dom.progressGreetingBanner = $('progress-greeting-banner');
     dom.progressGreetingHeading = $('progress-greeting-heading');
+    dom.liveWatchFlag = $('live-watch-flag');
     dom.liveWatchTime = $('live-watch-time');
     dom.liveWatchZone = $('live-watch-zone');
     dom.progressDashboardCard = $('progress-dashboard-card');
@@ -3464,26 +3465,44 @@
     'Asia/Tokyo': 'JP'
   };
 
-  function countryCodeToFlag(code) {
-    if (!code || code.length !== 2) return '🌍';
-    const upper = code.toUpperCase();
-    return String.fromCodePoint(
-      0x1f1e6 + upper.charCodeAt(0) - 65,
-      0x1f1e6 + upper.charCodeAt(1) - 65
-    );
-  }
-
-  function detectUserCountryFlag() {
+  function detectUserCountryCode() {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      if (TZ_TO_COUNTRY[tz]) return countryCodeToFlag(TZ_TO_COUNTRY[tz]);
+      if (TZ_TO_COUNTRY[tz]) return TZ_TO_COUNTRY[tz];
       const lang = typeof navigator !== 'undefined' ? (navigator.language || '') : '';
       const regionMatch = lang.match(/[-_]([A-Za-z]{2})\b/);
-      if (regionMatch) return countryCodeToFlag(regionMatch[1]);
+      if (regionMatch) return regionMatch[1].toUpperCase();
     } catch (_) {
-      // Fallback globe
+      // Fallback
     }
-    return '🌍';
+    return '';
+  }
+
+  function getCountryFlagSvg(code) {
+    switch (code) {
+      case 'IN':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.33" fill="#FF9933"/><rect y="5.33" width="24" height="5.34" fill="#FFFFFF"/><rect y="10.67" width="24" height="5.33" fill="#138808"/><circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width="0.9"/><circle cx="12" cy="8" r="0.5" fill="#000080"/></svg>';
+      case 'US':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#B22234"/><path d="M0 2.4h24M0 5.3h24M0 8.2h24M0 11.1h24M0 14h24" stroke="#FFFFFF" stroke-width="1.25"/><rect width="10.5" height="8.6" fill="#3C3B6E"/><circle cx="2.5" cy="2.2" r="0.6" fill="#FFF"/><circle cx="5.2" cy="2.2" r="0.6" fill="#FFF"/><circle cx="7.9" cy="2.2" r="0.6" fill="#FFF"/><circle cx="3.8" cy="4.3" r="0.6" fill="#FFF"/><circle cx="6.6" cy="4.3" r="0.6" fill="#FFF"/><circle cx="2.5" cy="6.4" r="0.6" fill="#FFF"/><circle cx="5.2" cy="6.4" r="0.6" fill="#FFF"/><circle cx="7.9" cy="6.4" r="0.6" fill="#FFF"/></svg>';
+      case 'GB':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0l24 16M24 0L0 16" stroke="#FFF" stroke-width="2.6"/><path d="M0 0l24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.2"/><path d="M12 0v16M0 8h24" stroke="#FFF" stroke-width="4.2"/><path d="M12 0v16M0 8h24" stroke="#C8102E" stroke-width="2.4"/></svg>';
+      case 'CA':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="6" height="16" fill="#D80621"/><rect x="6" width="12" height="16" fill="#FFFFFF"/><rect x="18" width="6" height="16" fill="#D80621"/><path d="M12 3.5l1 2.4 2.2-.5-.8 2 1.6 1.1-2 .6.3 1.9-2.3-.8-2.3.8.3-1.9-2-.6 1.6-1.1-.8-2 2.2.5z" fill="#D80621"/></svg>';
+      case 'AU':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><rect width="10" height="7" fill="#012169"/><path d="M5 0v7M0 3.5h10" stroke="#FFF" stroke-width="1.8"/><path d="M5 0v7M0 3.5h10" stroke="#E4002B" stroke-width="1"/><circle cx="17.5" cy="4" r="0.9" fill="#FFF"/><circle cx="20" cy="7.5" r="0.8" fill="#FFF"/><circle cx="16" cy="9.5" r="0.8" fill="#FFF"/><circle cx="18.2" cy="12.5" r="1" fill="#FFF"/><circle cx="5" cy="11.5" r="1.4" fill="#FFF"/></svg>';
+      case 'AE':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect x="6" width="18" height="5.33" fill="#00732F"/><rect x="6" y="5.33" width="18" height="5.34" fill="#FFFFFF"/><rect x="6" y="10.67" width="18" height="5.33" fill="#000000"/><rect width="6" height="16" fill="#FF0000"/></svg>';
+      case 'SG':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="8" fill="#EF3340"/><rect y="8" width="24" height="8" fill="#FFFFFF"/><circle cx="5.5" cy="4" r="2.3" fill="#FFF"/><circle cx="6.5" cy="4" r="1.9" fill="#EF3340"/></svg>';
+      case 'FR':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#ED2939"/></svg>';
+      case 'DE':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.33" fill="#000000"/><rect y="5.33" width="24" height="5.34" fill="#DD0000"/><rect y="10.67" width="24" height="5.33" fill="#FFCE00"/></svg>';
+      case 'JP':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#FFFFFF"/><circle cx="12" cy="8" r="4.2" fill="#BC002D"/></svg>';
+      default:
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="2" fill="#E9ECEF"/><circle cx="12" cy="8" r="5" fill="none" stroke="#4A6FA5" stroke-width="1.3"/><ellipse cx="12" cy="8" rx="2.4" ry="5" fill="none" stroke="#4A6FA5" stroke-width="1"/><line x1="7" y1="8" x2="17" y2="8" stroke="#4A6FA5" stroke-width="1"/></svg>';
+    }
   }
 
   function formatCountryWatchTime(dateObj, includeSeconds = true) {
@@ -3514,9 +3533,13 @@
   }
 
   function updateLiveWatch() {
+    if (dom.liveWatchFlag && !dom.liveWatchFlag.dataset.rendered) {
+      const code = detectUserCountryCode();
+      dom.liveWatchFlag.innerHTML = `${getCountryFlagSvg(code)}${code ? `<span>${code}</span>` : ''}`;
+      dom.liveWatchFlag.dataset.rendered = '1';
+    }
     if (dom.liveWatchTime) {
-      const flag = detectUserCountryFlag();
-      dom.liveWatchTime.textContent = `${flag} ${formatCountryWatchTime(new Date(), true)}`;
+      dom.liveWatchTime.textContent = formatCountryWatchTime(new Date(), true);
     }
     if (dom.liveWatchZone && !dom.liveWatchZone.textContent) {
       dom.liveWatchZone.textContent = getCountryWatchZoneLabel();
