@@ -1,4 +1,4 @@
-(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod) {
+(function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools) {
   'use strict';
 
   const RING_RADIUS = 56;
@@ -33,6 +33,12 @@
   let birthPlan = birthPlanMod
     ? birthPlanMod.loadBirthPlan()
     : { selected: [], specialNotes: '', updatedAtMs: 0 };
+  let wellnessState = prenatalTools
+    ? prenatalTools.loadWellnessState()
+    : { waterGoal: 8, customVitamins: [], days: {} };
+  let scansState = prenatalTools ? prenatalTools.loadScansState() : {};
+  let activeScanFilter = 'all';
+  const expandedScanEditors = new Set();
   const soundEngine = soundMod ? soundMod.createSoundEngine() : null;
   const speechReader = babyNotesMod ? babyNotesMod.createSpeechReader() : null;
   let confettiAnimationId = null;
@@ -224,6 +230,24 @@
     dom.openQuestionsInDoulaBtn = $('open-questions-in-doula-btn');
     dom.exportReportBtn = $('export-report-btn');
     dom.doctorReport = $('doctor-report');
+    dom.dailyWellnessCard = $('daily-wellness-card');
+    dom.dailyWellnessStreak = $('daily-wellness-streak');
+    dom.dailyWellnessSummary = $('daily-wellness-summary');
+    dom.hydrationCountLabel = $('hydration-count-label');
+    dom.waterProgressFill = $('water-progress-fill');
+    dom.waterDropletsGrid = $('water-droplets-grid');
+    dom.waterMinusBtn = $('water-minus-btn');
+    dom.waterPlusBtn = $('water-plus-btn');
+    dom.vitaminsGrid = $('vitamins-grid');
+    dom.customVitaminForm = $('custom-vitamin-form');
+    dom.customVitaminInput = $('custom-vitamin-input');
+    dom.progressNextScanText = $('progress-next-scan-text');
+    dom.openScansTimelineBtn = $('open-scans-timeline-btn');
+    dom.prenatalScansCard = $('prenatal-scans-card');
+    dom.scansProgressPill = $('scans-progress-pill');
+    dom.scansFilterGroup = $('scans-filter-group');
+    dom.prenatalScansList = $('prenatal-scans-list');
+    dom.exportAllAppointmentsIcsBtn = $('export-all-appointments-ics-btn');
     dom.appointmentForm = $('appointment-form');
     dom.apptTitle = $('appt-title');
     dom.apptDate = $('appt-date');
@@ -652,6 +676,8 @@
         dom.primaryDateInput.value = state.profile.dateStr;
       }
       renderWeightTracker();
+      renderDailyWellness();
+      renderPrenatalScans();
       return;
     }
 
@@ -682,6 +708,8 @@
     dom.progressResults.hidden = false;
     renderMilestoneCard(stats.weeks);
     renderWeightTracker();
+    renderDailyWellness();
+    renderPrenatalScans();
   }
 
   function handleDateSubmit(event) {
@@ -1140,10 +1168,278 @@
     });
   }
 
+  /* ---------------- HYDRATION, PRENATAL SCANS & CALENDAR (.ICS) ---------------- */
+
+  function downloadCalendarIcs(events, filename, calName) {
+    if (!prenatalTools || typeof prenatalTools.buildIcsCalendar !== 'function') return false;
+    const icsContent = prenatalTools.buildIcsCalendar(events, { calName });
+    if (!icsContent) return false;
+    downloadFile(filename || 'bellyhaven-reminder.ics', icsContent, 'text/calendar;charset=utf-8');
+    return true;
+  }
+
+  function renderDailyWellness() {
+    if (!prenatalTools || !dom.dailyWellnessCard) return;
+    const day = prenatalTools.getWellnessDay(wellnessState);
+    const streak = prenatalTools.computeWellnessStreak(wellnessState);
+
+    if (dom.dailyWellnessSummary) {
+      dom.dailyWellnessSummary.textContent = `${day.glasses}💧 · ${day.takenCount}/${day.totalCount}`;
+    }
+    if (dom.dailyWellnessStreak) {
+      dom.dailyWellnessStreak.hidden = streak <= 0;
+      dom.dailyWellnessStreak.textContent = `${streak}d streak`;
+    }
+    if (dom.hydrationCountLabel) {
+      dom.hydrationCountLabel.textContent = day.goalMet
+        ? `${day.glasses} / ${day.waterGoal} glasses (${day.litersLabel}) ✨`
+        : `${day.glasses} / ${day.waterGoal} glasses (${day.litersLabel})`;
+    }
+    if (dom.waterProgressFill) {
+      const pct = Math.min(100, Math.round((day.glasses / day.waterGoal) * 100));
+      dom.waterProgressFill.style.width = `${pct}%`;
+    }
+    if (dom.waterMinusBtn) {
+      dom.waterMinusBtn.disabled = day.glasses <= 0;
+    }
+    if (dom.waterDropletsGrid) {
+      dom.waterDropletsGrid.innerHTML = '';
+      for (let g = 1; g <= day.waterGoal; g += 1) {
+        const dropBtn = document.createElement('button');
+        dropBtn.type = 'button';
+        const filled = g <= day.glasses;
+        dropBtn.className = filled ? 'water-droplet-btn is-filled' : 'water-droplet-btn';
+        dropBtn.textContent = '💧';
+        dropBtn.setAttribute('aria-pressed', filled ? 'true' : 'false');
+        dropBtn.setAttribute('aria-label', `Set water intake to ${g} glasses`);
+        dropBtn.addEventListener('click', () => {
+          triggerHaptic(12);
+          const nextCount = day.glasses === g ? g - 1 : g;
+          wellnessState = prenatalTools.saveWellnessState(
+            prenatalTools.setWaterGlasses(wellnessState, nextCount)
+          );
+          renderDailyWellness();
+        });
+        dom.waterDropletsGrid.appendChild(dropBtn);
+      }
+    }
+    if (dom.vitaminsGrid) {
+      dom.vitaminsGrid.innerHTML = '';
+      day.items.forEach((item) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = item.taken ? 'choice-chip vitamin-chip is-selected' : 'choice-chip vitamin-chip';
+        chip.setAttribute('aria-pressed', item.taken ? 'true' : 'false');
+        chip.appendChild(document.createTextNode(`${item.taken ? '✓ ' : ''}${item.label}`));
+
+        if (item.isCustom) {
+          const rm = document.createElement('span');
+          rm.className = 'vitamin-remove-btn';
+          rm.textContent = '×';
+          rm.setAttribute('role', 'button');
+          rm.setAttribute('aria-label', `Remove ${item.label}`);
+          rm.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            wellnessState = prenatalTools.saveWellnessState(
+              prenatalTools.removeCustomVitamin(wellnessState, item.id)
+            );
+            renderDailyWellness();
+          });
+          chip.appendChild(rm);
+        }
+
+        chip.addEventListener('click', () => {
+          triggerHaptic(12);
+          wellnessState = prenatalTools.saveWellnessState(
+            prenatalTools.toggleVitaminTaken(wellnessState, item.id)
+          );
+          renderDailyWellness();
+        });
+        dom.vitaminsGrid.appendChild(chip);
+      });
+    }
+
+    if (dom.progressNextScanText) {
+      const stats = getCurrentStats();
+      const timeline = prenatalTools.buildPrenatalScansTimeline(scansState, stats);
+      const nextDue =
+        timeline.find((s) => s.status === 'due') ||
+        timeline.find((s) => s.status === 'upcoming') ||
+        timeline.find((s) => !s.completed);
+      if (nextDue) {
+        const dateHint = nextDue.estimatedDateLabel ? ` · ${nextDue.estimatedDateLabel}` : '';
+        dom.progressNextScanText.textContent = `${nextDue.status === 'due' ? 'Due Now: ' : 'Next: '}${nextDue.title} (${nextDue.windowLabel}${dateHint})`;
+      } else {
+        dom.progressNextScanText.textContent = 'All 8 prenatal scans & vaccines completed ✨';
+      }
+    }
+  }
+
+  function renderPrenatalScans() {
+    if (!prenatalTools || !dom.prenatalScansList) return;
+    const stats = getCurrentStats();
+    const items = prenatalTools.buildPrenatalScansTimeline(scansState, stats);
+    const doneCount = items.filter((i) => i.completed).length;
+
+    if (dom.scansProgressPill) {
+      dom.scansProgressPill.textContent = `${doneCount} of ${items.length} done`;
+    }
+
+    const filtered = items.filter((item) => {
+      if (activeScanFilter === 'due') return item.status === 'due' || item.status === 'past';
+      if (activeScanFilter === 'pending') return !item.completed;
+      if (activeScanFilter === 'done') return item.completed;
+      return true;
+    });
+
+    dom.prenatalScansList.innerHTML = '';
+    if (filtered.length === 0) {
+      dom.prenatalScansList.appendChild(
+        createEl('div', 'empty-state', 'No prenatal scans or vaccines match this filter.')
+      );
+      return;
+    }
+
+    filtered.forEach((item) => {
+      const card = createEl(
+        'div',
+        `scan-item${item.completed ? ' is-done' : item.status === 'due' ? ' is-due' : item.status === 'past' ? ' is-past' : ''}`
+      );
+
+      const topRow = createEl('div', 'scan-item-top');
+      const checkRow = createEl('label', 'scan-check-row');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = item.completed;
+      checkbox.setAttribute('aria-label', `Mark ${item.title} completed`);
+      checkbox.addEventListener('change', () => {
+        const prev = scansState[item.id] || { dateStr: '', notes: '' };
+        scansState[item.id] = {
+          completed: checkbox.checked,
+          dateStr: prev.dateStr || (checkbox.checked ? calc.formatLocalDateISO(new Date()) : ''),
+          notes: prev.notes || ''
+        };
+        scansState = prenatalTools.saveScansState(scansState);
+        renderPrenatalScans();
+        renderDailyWellness();
+      });
+
+      const titleWrap = createEl('div', 'scan-title-wrap');
+      titleWrap.appendChild(createEl('div', 'scan-title', item.title));
+      const windowText = item.estimatedDateLabel
+        ? `${item.windowLabel} · Est. ${item.estimatedDateLabel}`
+        : `${item.windowLabel} · Trimester ${item.trimester}`;
+      titleWrap.appendChild(createEl('div', 'scan-window-line', windowText));
+
+      checkRow.appendChild(checkbox);
+      checkRow.appendChild(titleWrap);
+      topRow.appendChild(checkRow);
+      topRow.appendChild(createEl('span', 'scan-status-pill', item.statusLabel));
+      card.appendChild(topRow);
+
+      card.appendChild(createEl('p', 'scan-summary-text', item.summary));
+
+      if (item.notes && !expandedScanEditors.has(item.id)) {
+        card.appendChild(createEl('div', 'history-item-note', `Note: ${item.notes}`));
+      }
+
+      const actionsRow = createEl('div', 'scan-actions-row');
+      const editBtn = createEl(
+        'button',
+        'chip-btn',
+        expandedScanEditors.has(item.id) ? 'Hide Details' : (item.dateStr || item.notes ? 'Edit Date / Notes' : '+ Add Date / Notes')
+      );
+      editBtn.type = 'button';
+      editBtn.addEventListener('click', () => {
+        if (expandedScanEditors.has(item.id)) {
+          expandedScanEditors.delete(item.id);
+        } else {
+          expandedScanEditors.add(item.id);
+        }
+        renderPrenatalScans();
+      });
+
+      const icsBtn = createEl('button', 'ics-export-btn', '📅 .ics');
+      icsBtn.type = 'button';
+      icsBtn.setAttribute('aria-label', `Export ${item.title} calendar reminder`);
+      icsBtn.addEventListener('click', () => {
+        const exportDate = item.dateStr || item.targetDateIso;
+        if (!exportDate) {
+          expandedScanEditors.add(item.id);
+          renderPrenatalScans();
+          showToast('Set your LMP/Due Date on Progress or pick a scan date first');
+          return;
+        }
+        const ok = downloadCalendarIcs(
+          [
+            {
+              id: `scan_${item.id}_${exportDate}`,
+              title: `BellyHaven: ${item.title}`,
+              dateStr: exportDate,
+              description: `${item.summary}${item.notes ? `\nNotes: ${item.notes}` : ''}`,
+              location: (careContacts && careContacts.clinicName) || ''
+            }
+          ],
+          `bellyhaven-${item.id}-${exportDate}.ics`,
+          'BellyHaven Prenatal Scans'
+        );
+        if (ok) showToast('Calendar reminder (.ics) downloaded');
+      });
+
+      actionsRow.appendChild(editBtn);
+      actionsRow.appendChild(icsBtn);
+      card.appendChild(actionsRow);
+
+      if (expandedScanEditors.has(item.id)) {
+        const editor = createEl('div', 'scan-meta-editor');
+        const dateInput = document.createElement('input');
+        dateInput.type = 'date';
+        dateInput.value = item.dateStr || item.targetDateIso || '';
+        dateInput.setAttribute('aria-label', `${item.title} scheduled or completed date`);
+        dateInput.addEventListener('change', () => {
+          const prev = scansState[item.id] || { completed: false, notes: '' };
+          scansState[item.id] = {
+            completed: prev.completed,
+            dateStr: dateInput.value,
+            notes: prev.notes || ''
+          };
+          scansState = prenatalTools.saveScansState(scansState);
+          renderPrenatalScans();
+        });
+
+        const notesInput = document.createElement('input');
+        notesInput.type = 'text';
+        notesInput.maxLength = 300;
+        notesInput.value = item.notes || '';
+        notesInput.placeholder = 'Optional scan date notes or results...';
+        notesInput.setAttribute('aria-label', `${item.title} notes`);
+        notesInput.addEventListener('input', () => {
+          const prev = scansState[item.id] || { completed: false, dateStr: '' };
+          scansState[item.id] = {
+            completed: prev.completed,
+            dateStr: prev.dateStr || dateInput.value || '',
+            notes: notesInput.value.trim()
+          };
+          scansState = prenatalTools.saveScansState(scansState);
+        });
+
+        editor.appendChild(dateInput);
+        editor.appendChild(notesInput);
+        card.appendChild(editor);
+      }
+
+      dom.prenatalScansList.appendChild(card);
+    });
+  }
+
   function renderAppointments() {
     const list = dom.appointmentsList;
     list.innerHTML = '';
     const appts = state.journal.appointments;
+    const datedCount = appts.filter((a) => Boolean(a.dateStr && calc.parseLocalDate(a.dateStr))).length;
+    if (dom.exportAllAppointmentsIcsBtn) {
+      dom.exportAllAppointmentsIcsBtn.hidden = datedCount === 0;
+    }
 
     if (appts.length === 0) {
       list.appendChild(createEl('div', 'empty-state', 'No upcoming appointments added.'));
@@ -1184,6 +1480,33 @@
       left.appendChild(checkbox);
       left.appendChild(content);
 
+      const actionsCol = createEl('div', 'appt-actions-col');
+
+      const icsBtn = createEl('button', 'ics-export-btn', '📅 .ics');
+      icsBtn.type = 'button';
+      icsBtn.setAttribute('aria-label', `Export ${appt.title} to calendar`);
+      icsBtn.addEventListener('click', () => {
+        if (!appt.dateStr || !calc.parseLocalDate(appt.dateStr)) {
+          showToast('Add a date to this appointment to export a calendar reminder');
+          return;
+        }
+        const ok = downloadCalendarIcs(
+          [
+            {
+              id: appt.id,
+              title: `BellyHaven: ${appt.title}`,
+              dateStr: appt.dateStr,
+              timeStr: appt.timeStr,
+              description: appt.notes || 'Prenatal visit tracked in BellyHaven.',
+              location: (careContacts && careContacts.clinicName) || ''
+            }
+          ],
+          `bellyhaven-appointment-${appt.dateStr}.ics`,
+          'BellyHaven Appointments'
+        );
+        if (ok) showToast('Calendar event (.ics) downloaded');
+      });
+
       const delBtn = createEl('button', 'delete-item-btn', '×');
       delBtn.type = 'button';
       delBtn.setAttribute('aria-label', 'Delete appointment');
@@ -1193,8 +1516,10 @@
         renderAppointments();
       });
 
+      actionsCol.appendChild(icsBtn);
+      actionsCol.appendChild(delBtn);
       item.appendChild(left);
-      item.appendChild(delBtn);
+      item.appendChild(actionsCol);
       list.appendChild(item);
     });
   }
@@ -1397,6 +1722,34 @@
     table.appendChild(tbody);
     journalSec.appendChild(table);
     frag.appendChild(journalSec);
+
+    if (prenatalTools) {
+      const scansSec = createEl('div', 'report-section');
+      scansSec.appendChild(createEl('h2', null, 'Prenatal Scans, Vaccines & Daily Hydration'));
+      const scanList = createEl('ul', 'report-summary-list');
+      const todayWellness = prenatalTools.getWellnessDay(wellnessState);
+      const takenNames = todayWellness.items.filter((i) => i.taken).map((i) => i.label);
+      scanList.appendChild(
+        createEl(
+          'li',
+          null,
+          `Today's Hydration & Vitamins (${todayWellness.dateKey}): ${todayWellness.glasses}/${todayWellness.waterGoal} glasses (${todayWellness.litersLabel}) · Vitamins: ${takenNames.length > 0 ? takenNames.join(', ') : 'None checked today'}`
+        )
+      );
+
+      const scanItems = prenatalTools.buildPrenatalScansTimeline(scansState, stats);
+      const completedScans = scanItems.filter((s) => s.completed || s.notes);
+      if (completedScans.length === 0) {
+        scanList.appendChild(createEl('li', null, 'Prenatal Scans & Vaccines: No scans marked completed yet.'));
+      } else {
+        completedScans.forEach((s) => {
+          const line = `${s.title} (${s.windowLabel}): ${s.completed ? 'Completed' : s.statusLabel}${s.dateStr ? ` on ${s.dateStr}` : ''}${s.notes ? ` — ${s.notes}` : ''}`;
+          scanList.appendChild(createEl('li', null, line));
+        });
+      }
+      scansSec.appendChild(scanList);
+      frag.appendChild(scansSec);
+    }
 
     // Footer disclaimer
     frag.appendChild(
@@ -3141,6 +3494,8 @@
     renderJournalEntries();
     syncWeightInputsFromState();
     renderWeightTracker();
+    renderDailyWellness();
+    renderPrenatalScans();
     renderAppointments();
     renderDoulaChat();
     renderCarePlanAll(true);
@@ -3246,6 +3601,98 @@
         if (!stats || !stats.valid) return;
         previewMilestoneWeek = null;
         renderMilestoneCard(stats.weeks);
+      });
+    }
+
+    // Daily Hydration & Prenatal Vitamins
+    if (dom.waterMinusBtn && prenatalTools) {
+      dom.waterMinusBtn.addEventListener('click', () => {
+        const day = prenatalTools.getWellnessDay(wellnessState);
+        if (day.glasses <= 0) return;
+        triggerHaptic(12);
+        wellnessState = prenatalTools.saveWellnessState(
+          prenatalTools.setWaterGlasses(wellnessState, day.glasses - 1)
+        );
+        renderDailyWellness();
+      });
+    }
+
+    if (dom.waterPlusBtn && prenatalTools) {
+      dom.waterPlusBtn.addEventListener('click', () => {
+        const day = prenatalTools.getWellnessDay(wellnessState);
+        triggerHaptic(12);
+        wellnessState = prenatalTools.saveWellnessState(
+          prenatalTools.setWaterGlasses(wellnessState, day.glasses + 1)
+        );
+        renderDailyWellness();
+        if (day.glasses + 1 === day.waterGoal) {
+          showToast('Daily hydration goal reached ✨');
+        }
+      });
+    }
+
+    if (dom.customVitaminForm && prenatalTools) {
+      dom.customVitaminForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = prenatalTools.addCustomVitamin(wellnessState, dom.customVitaminInput.value);
+        if (!res.added) {
+          showToast(
+            res.reason === 'duplicate'
+              ? 'That supplement is already in your list'
+              : res.reason === 'limit'
+                ? 'Maximum custom supplements reached'
+                : 'Enter a vitamin or supplement name first'
+          );
+          return;
+        }
+        wellnessState = prenatalTools.saveWellnessState(res.state);
+        dom.customVitaminInput.value = '';
+        renderDailyWellness();
+        showToast('Supplement added to daily checklist');
+      });
+    }
+
+    if (dom.openScansTimelineBtn) {
+      dom.openScansTimelineBtn.addEventListener('click', () => {
+        switchTab('journal');
+        if (dom.prenatalScansCard && typeof dom.prenatalScansCard.scrollIntoView === 'function') {
+          dom.prenatalScansCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    if (dom.scansFilterGroup) {
+      dom.scansFilterGroup.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-scan-filter]');
+        if (!chip) return;
+        activeScanFilter = chip.dataset.scanFilter || 'all';
+        dom.scansFilterGroup.querySelectorAll('.choice-chip').forEach((btn) => {
+          btn.classList.toggle('is-selected', btn.dataset.scanFilter === activeScanFilter);
+        });
+        renderPrenatalScans();
+      });
+    }
+
+    if (dom.exportAllAppointmentsIcsBtn) {
+      dom.exportAllAppointmentsIcsBtn.addEventListener('click', () => {
+        const events = state.journal.appointments
+          .filter((a) => Boolean(a.dateStr && calc.parseLocalDate(a.dateStr)))
+          .map((a) => ({
+            id: a.id,
+            title: `BellyHaven: ${a.title}`,
+            dateStr: a.dateStr,
+            timeStr: a.timeStr,
+            description: a.notes || 'Prenatal visit tracked in BellyHaven.',
+            location: (careContacts && careContacts.clinicName) || ''
+          }));
+        if (events.length === 0) {
+          showToast('Add a date to your appointments first');
+          return;
+        }
+        const dateTag = calc.formatLocalDateISO(new Date());
+        if (downloadCalendarIcs(events, `bellyhaven-appointments-${dateTag}.ics`, 'BellyHaven Appointments')) {
+          showToast(`Exported ${events.length} appointment${events.length === 1 ? '' : 's'} (.ics)`);
+        }
       });
     }
 
@@ -3856,6 +4303,12 @@
       if (birthPlanMod) {
         birthPlan = birthPlanMod.clearBirthPlanStorage();
       }
+      if (prenatalTools) {
+        prenatalTools.clearPrenatalToolsStorage();
+        wellnessState = prenatalTools.createDefaultWellnessState();
+        scansState = prenatalTools.createDefaultScansState();
+        expandedScanEditors.clear();
+      }
       if (soundEngine) {
         soundEngine.pause();
       }
@@ -3937,5 +4390,6 @@
   window.BellyHavenBabyNotes,
   window.BellyHavenWeightTracker,
   window.BellyHavenBirthPlan,
-  window.BellyHavenBlossom
+  window.BellyHavenBlossom,
+  window.BellyHavenPrenatalTools
 );

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bellyhaven-v24';
+const CACHE_NAME = 'bellyhaven-v25';
 const TTS_CACHE_NAME = 'bellyhaven-tts-assets-v1';
 const ASSETS = [
   './',
@@ -56,6 +56,7 @@ const ASSETS = [
   './js/piper-worker.js',
   './js/weight-tracker.js',
   './js/birth-plan.js',
+  './js/prenatal-tools.js',
   './js/blossom-paywall.js',
   './js/app.js'
 ];

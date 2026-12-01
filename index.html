@@ -242,6 +242,58 @@
           <button type="button" id="progress-export-report-btn" class="btn care-btn-outline" style="margin-top: 14px;">Export Doctor Report</button>
         </div>
 
+        <!-- Daily Hydration & Prenatal Vitamins Card -->
+        <div id="daily-wellness-card" class="card daily-wellness-card">
+          <div class="card-header-row">
+            <div>
+              <span class="eyebrow">Daily Maternal Habit</span>
+              <h3>Hydration &amp; Prenatal Vitamins</h3>
+            </div>
+            <div class="wellness-header-pills">
+              <span id="daily-wellness-streak" class="care-pill care-pill-subtle" hidden>0d streak</span>
+              <span id="daily-wellness-summary" class="care-pill">0&#128167; &middot; 0/4</span>
+            </div>
+          </div>
+
+          <div class="hydration-block">
+            <div class="card-header-row hydration-meta-row">
+              <span class="field-label" style="margin: 0;">Today&#8217;s Water Goal</span>
+              <strong id="hydration-count-label" class="hydration-count-label">0 / 8 glasses (0 L)</strong>
+            </div>
+            <div class="linear-progress hydration-bar" aria-hidden="true">
+              <div id="water-progress-fill" class="linear-progress-fill hydration-bar-fill"></div>
+            </div>
+            <div class="hydration-controls-row">
+              <div id="water-droplets-grid" class="water-droplets-grid" role="group" aria-label="Daily water glasses"></div>
+              <div class="hydration-stepper-group">
+                <button type="button" id="water-minus-btn" class="stepper-btn" aria-label="Remove 1 glass of water">&minus;</button>
+                <button type="button" id="water-plus-btn" class="chip-btn hydration-plus-btn">+1 Glass &#128167;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="vitamins-block">
+            <div class="card-header-row" style="margin-bottom: 8px;">
+              <span class="field-label" style="margin: 0;">Daily Vitamins &amp; Supplements</span>
+              <span id="vitamins-date-pill" class="wellness-date-note">Resets daily</span>
+            </div>
+            <div id="vitamins-grid" class="chip-group" role="group" aria-label="Daily prenatal vitamins"></div>
+            <form id="custom-vitamin-form" class="custom-vitamin-form">
+              <label for="custom-vitamin-input" class="sr-only">Add daily supplement or medicine</label>
+              <input type="text" id="custom-vitamin-input" placeholder="Add vitamin/med (e.g. Vitamin B6)..." maxlength="48">
+              <button type="submit" id="add-custom-vitamin-btn" class="btn btn-secondary btn-sm" style="width: auto; white-space: nowrap;">+ Add</button>
+            </form>
+          </div>
+
+          <div id="progress-next-scan-strip" class="next-scan-strip">
+            <div class="next-scan-meta">
+              <span class="next-scan-kicker">Prenatal Screening Window</span>
+              <strong id="progress-next-scan-text" class="next-scan-title">Track scans, labs &amp; vaccines from Weeks 6&ndash;37</strong>
+            </div>
+            <button type="button" id="open-scans-timeline-btn" class="chip-btn">Scans Timeline</button>
+          </div>
+        </div>
+
         <!-- LMP / EDD Setup Card -->
         <div class="card" id="date-setup-card">
           <div class="card-header-row">
@@ -604,8 +656,32 @@
           </div>
         </div>
 
-        <div class="card">
-          <h2>Prenatal Appointments</h2>
+        <!-- Prenatal Scans, Vaccines & Screenings Timeline -->
+        <div id="prenatal-scans-card" class="card prenatal-scans-card">
+          <div class="card-header-row">
+            <div>
+              <span class="eyebrow">Clinical Care Roadmap</span>
+              <h2>Prenatal Scans &amp; Vaccines</h2>
+            </div>
+            <span id="scans-progress-pill" class="care-pill">0 of 8 done</span>
+          </div>
+          <p class="helper-text">Standard week-by-week ultrasounds, blood panels, and vaccines. Set your LMP/Due Date on Progress to calculate target date windows and add reminders to your calendar.</p>
+
+          <div id="scans-filter-group" class="chip-group scans-filter-group" role="group" aria-label="Filter prenatal scans">
+            <button type="button" class="choice-chip is-selected" data-scan-filter="all">All</button>
+            <button type="button" class="choice-chip" data-scan-filter="due">Due Now</button>
+            <button type="button" class="choice-chip" data-scan-filter="pending">Upcoming</button>
+            <button type="button" class="choice-chip" data-scan-filter="done">Completed</button>
+          </div>
+
+          <div id="prenatal-scans-list" class="scans-timeline-list"></div>
+        </div>
+
+        <div class="card" id="appointments-card">
+          <div class="card-header-row">
+            <h2>Prenatal Appointments</h2>
+            <button type="button" id="export-all-appointments-ics-btn" class="chip-btn" hidden>&#128197; Export All (.ics)</button>
+          </div>
           <form id="appointment-form">
             <div class="form-row">
               <label for="appt-title">Visit / Scan Title</label>
@@ -1205,6 +1281,7 @@
   <script src="./js/baby-notes.js"></script>
   <script src="./js/weight-tracker.js"></script>
   <script src="./js/birth-plan.js"></script>
+  <script src="./js/prenatal-tools.js"></script>
   <script src="./js/blossom-paywall.js"></script>
   <script src="./js/app.js"></script>
   <script>

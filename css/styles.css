@@ -3649,6 +3649,371 @@ a:focus-visible,
   color: var(--text-muted);
 }
 
+/* ---------------- DAILY HYDRATION & PRENATAL VITAMINS ---------------- */
+.daily-wellness-card {
+  background: linear-gradient(155deg, #fffdf9 0%, #fff6f7 65%, #fdf0f4 100%);
+  border: 1px solid rgba(216, 107, 133, 0.34);
+}
+
+.wellness-header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.hydration-block {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(216, 107, 133, 0.25);
+  margin-bottom: 12px;
+}
+
+.hydration-meta-row {
+  margin-bottom: 8px;
+}
+
+.hydration-count-label {
+  font-size: 13px;
+  color: #8f2d49;
+  font-variant-numeric: tabular-nums;
+}
+
+.hydration-bar {
+  height: 7px;
+  margin-bottom: 10px;
+}
+
+.hydration-bar-fill {
+  width: 0%;
+  background: linear-gradient(90deg, #C95A78 0%, #D86B85 55%, #5c9ead 100%);
+}
+
+.hydration-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.water-droplets-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+  min-width: 170px;
+}
+
+.water-droplet-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid rgba(201, 90, 120, 0.28);
+  background: #ffffff;
+  color: #a63d5b;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  opacity: 0.45;
+  transition: transform 0.12s ease, opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.water-droplet-btn.is-filled {
+  opacity: 1;
+  background: linear-gradient(135deg, #fdf0f4 0%, #eef7fa 100%);
+  border-color: #C95A78;
+  box-shadow: 0 2px 6px rgba(201, 90, 120, 0.16);
+}
+
+.water-droplet-btn:active {
+  transform: scale(0.92);
+}
+
+.hydration-stepper-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hydration-plus-btn {
+  padding: 6px 11px;
+  font-size: 12px;
+}
+
+.vitamins-block {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(216, 107, 133, 0.25);
+}
+
+.wellness-date-note {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.vitamin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vitamin-chip.is-selected {
+  background: linear-gradient(135deg, #C95A78 0%, #D86B85 100%);
+  border-color: #C95A78;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(201, 90, 120, 0.22);
+}
+
+.vitamin-remove-btn {
+  border: 0;
+  background: rgba(0, 0, 0, 0.12);
+  color: inherit;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.custom-vitamin-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.custom-vitamin-form input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.next-scan-strip {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: #fdf0f4;
+  border: 1px solid rgba(216, 107, 133, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.next-scan-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-scan-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a63d5b;
+}
+
+.next-scan-title {
+  font-size: 13px;
+  color: #3d354b;
+  line-height: 1.3;
+}
+
+/* ---------------- PRENATAL SCANS & VACCINES TIMELINE ---------------- */
+.prenatal-scans-card {
+  border: 1px solid rgba(216, 107, 133, 0.34);
+}
+
+.scans-filter-group {
+  margin: 10px 0 12px;
+}
+
+.scans-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scan-item {
+  border-radius: var(--radius-md);
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid #d5c9ce;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scan-item.is-due {
+  background: linear-gradient(155deg, #fff9fa 0%, #fdf0f4 100%);
+  border-color: rgba(216, 107, 133, 0.45);
+  border-left-color: #C95A78;
+}
+
+.scan-item.is-done {
+  background: #f6fbf7;
+  border-color: rgba(116, 159, 125, 0.42);
+  border-left-color: #5f8c68;
+}
+
+.scan-item.is-past {
+  background: #fffaf3;
+  border-color: rgba(214, 158, 92, 0.45);
+  border-left-color: #d6892b;
+}
+
+.scan-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.scan-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.scan-check-row input[type="checkbox"] {
+  margin-top: 2px;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: #C95A78;
+  cursor: pointer;
+}
+
+.scan-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.scan-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.scan-item.is-done .scan-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.scan-window-line {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8f2d49;
+  margin-top: 2px;
+}
+
+.scan-status-pill {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f3eff2;
+  color: #5b5e78;
+}
+
+.scan-item.is-due .scan-status-pill {
+  background: linear-gradient(135deg, #C95A78 0%, #D86B85 100%);
+  color: #ffffff;
+}
+
+.scan-item.is-done .scan-status-pill {
+  background: #e5f3e7;
+  color: #3f6a47;
+}
+
+.scan-item.is-past .scan-status-pill {
+  background: #fdf0db;
+  color: #965715;
+}
+
+.scan-summary-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.scan-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.scan-meta-editor {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(216, 107, 133, 0.35);
+}
+
+@media (min-width: 440px) {
+  .scan-meta-editor {
+    grid-template-columns: 145px 1fr;
+  }
+}
+
+.scan-meta-editor input {
+  padding: 7px 9px;
+  font-size: 12.5px;
+}
+
+.appt-actions-col {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ics-export-btn {
+  border: 1px solid rgba(201, 90, 120, 0.42);
+  background: #fdf0f4;
+  color: #8f2d49;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.ics-export-btn:hover {
+  background: #f9dfe7;
+  border-color: #C95A78;
+}
+
 /* ---------------- PRINT / PDF CLINICAL REPORT ---------------- */
 .print-report {
   display: none;

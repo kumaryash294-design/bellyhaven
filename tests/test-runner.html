@@ -65,9 +65,10 @@
   <script src="../js/baby-notes.js"></script>
   <script src="../js/weight-tracker.js"></script>
   <script src="../js/birth-plan.js"></script>
+  <script src="../js/prenatal-tools.js"></script>
   <script src="../js/blossom-paywall.js"></script>
   <script>
-    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod) {
+    (function (calc, store, doula, carePlan, soundMod, babyNotesMod, weightMod, birthPlanMod, blossomMod, prenatalTools) {
       'use strict';
 
       const tests = [];
@@ -814,6 +815,72 @@
         assertEqual(blossomMod.isBlossomPro(), false);
       });
 
+      test('prenatal-tools tracks daily hydration, vitamins reset per day, and wellness streaks', () => {
+        const mem = createMemoryStorage();
+        let w = prenatalTools.createDefaultWellnessState();
+        w = prenatalTools.setWaterGlasses(w, 6, '2026-11-30');
+        w = prenatalTools.toggleVitaminTaken(w, 'folic-prenatal', '2026-11-30');
+        w = prenatalTools.setWaterGlasses(w, 8, '2026-12-01');
+        w = prenatalTools.toggleVitaminTaken(w, 'iron', '2026-12-01');
+        const addRes = prenatalTools.addCustomVitamin(w, 'Vitamin B6', '2026-12-01');
+        assertTrue(addRes.added);
+        w = prenatalTools.saveWellnessState(addRes.state, mem);
+
+        const reloaded = prenatalTools.loadWellnessState(mem);
+        const dayToday = prenatalTools.getWellnessDay(reloaded, '2026-12-01');
+        assertEqual(dayToday.glasses, 8);
+        assertEqual(dayToday.goalMet, true);
+        assertEqual(dayToday.litersLabel, '2 L');
+        assertEqual(dayToday.takenCount, 1);
+        assertEqual(dayToday.totalCount, 5);
+
+        const nextDay = prenatalTools.getWellnessDay(reloaded, '2026-12-02');
+        assertEqual(nextDay.glasses, 0);
+        assertEqual(nextDay.takenCount, 0);
+        assertEqual(prenatalTools.computeWellnessStreak(reloaded, '2026-12-01'), 2);
+      });
+
+      test('prenatal-tools computes scan status windows and exports valid RFC 5545 .ics calendars', () => {
+        const ref = calc.parseLocalDate('2026-07-19'); // 20w 0d from 2026-03-01 LMP
+        const stats = calc.calculatePregnancyStats({ mode: 'lmp', dateStr: '2026-03-01', referenceDate: ref });
+        const scansState = {
+          'scan-viability': { completed: true, dateStr: '2026-04-20', notes: 'Heartbeat 155 bpm' }
+        };
+        const timeline = prenatalTools.buildPrenatalScansTimeline(scansState, stats);
+        assertEqual(timeline.length, 8);
+        const anomaly = timeline.find((s) => s.id === 'scan-anomaly-tiffa');
+        assertEqual(anomaly.status, 'due');
+        assertEqual(anomaly.statusLabel, 'Due Now');
+        assertEqual(anomaly.targetDateIso, '2026-07-19');
+        const gtt = timeline.find((s) => s.id === 'lab-gtt-glucose');
+        assertEqual(gtt.status, 'upcoming');
+
+        const ics = prenatalTools.buildIcsCalendar([
+          {
+            id: 'appt_1',
+            title: '20-Week Anatomy Scan, Part 1',
+            dateStr: '2026-07-19',
+            timeStr: '09:30',
+            description: 'Bring full water bottle; prior scan ok',
+            location: 'Mercy Women Center'
+          },
+          {
+            id: 'scan_gtt',
+            title: 'GTT Sugar Check',
+            dateStr: '2026-08-30',
+            description: '24-28w window'
+          }
+        ]);
+        assertTrue(ics.includes('BEGIN:VCALENDAR\r\n'));
+        assertTrue(ics.includes('DTSTART:20260719T093000\r\n'));
+        assertTrue(ics.includes('DTEND:20260719T103000\r\n'));
+        assertTrue(ics.includes('SUMMARY:20-Week Anatomy Scan\\, Part 1\r\n'));
+        assertTrue(ics.includes('TRIGGER:-PT60M\r\n'));
+        assertTrue(ics.includes('DTSTART;VALUE=DATE:20260830\r\n'));
+        assertTrue(ics.includes('TRIGGER:-P1D\r\n'));
+        assertTrue(ics.endsWith('END:VCALENDAR\r\n'));
+      });
+
       const resultsList = document.getElementById('results');
       const summaryEl = document.getElementById('summary');
 
@@ -845,7 +912,8 @@
       window.BellyHavenBabyNotes,
       window.BellyHavenWeightTracker,
       window.BellyHavenBirthPlan,
-      window.BellyHavenBlossom
+      window.BellyHavenBlossom,
+      window.BellyHavenPrenatalTools
     );
   </script>
 </body>
