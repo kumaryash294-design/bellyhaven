@@ -7,6 +7,7 @@
   const FREE_KICK_HISTORY_LIMIT = 3;
   const CELEBRATION_STORAGE_KEY = 'bellyhaven_celebrated_tier_v1';
   const THEME_STORAGE_KEY = 'bellyhaven_theme_v1';
+  const REGION_LANG_STORAGE_KEY = 'bellyhaven_region_lang_v1';
   const WEEK_ARCHIVE_PAYWALL_MSG =
     'Unlock all 40 weeks of Baby Letters & future milestone previews with Blossom PRO.';
   const KICK_HISTORY_PAYWALL_MSG =
@@ -396,6 +397,8 @@
     dom.closeSettingsBtn = $('close-settings-btn');
     dom.settingsThemeGroup = $('settings-theme-group');
     dom.settingsThemeBadge = $('settings-theme-badge');
+    dom.settingsLangGroup = $('settings-lang-group');
+    dom.settingsLangBadge = $('settings-lang-badge');
     dom.settingsUserName = $('settings-user-name');
     dom.saveUserNameBtn = $('save-user-name-btn');
     dom.settingsDoctorPhone = $('settings-doctor-phone');
@@ -3467,7 +3470,120 @@
     'Asia/Tokyo': 'JP'
   };
 
+  const COUNTRY_LANG_OPTIONS = [
+    { id: 'auto', code: '', label: 'Auto (Device)', locale: undefined },
+    { id: 'en-US', code: 'US', label: 'English (US)', locale: 'en-US' },
+    { id: 'en-GB', code: 'GB', label: 'English (UK)', locale: 'en-GB' },
+    { id: 'en-IN', code: 'IN', label: 'India (EN)', locale: 'en-IN' },
+    { id: 'de-DE', code: 'DE', label: 'Deutsch', locale: 'de-DE' },
+    { id: 'fr-FR', code: 'FR', label: 'Français', locale: 'fr-FR' },
+    { id: 'it-IT', code: 'IT', label: 'Italiano', locale: 'it-IT' },
+    { id: 'es-ES', code: 'ES', label: 'Español', locale: 'es-ES' }
+  ];
+
+  const CORE_UI_I18N = {
+    en: {
+      nav: ['Progress', 'Kicks', 'Timer', 'Journal', 'Haven AI'],
+      dateSetup: 'Date Setup',
+      kicksTitle: 'Fetal Kick Counter',
+      timerTitle: 'Contraction Timer',
+      journalTitle: 'Daily Check-In',
+      settingsTitle: 'Settings & Backup'
+    },
+    de: {
+      nav: ['Verlauf', 'Tritte', 'Timer', 'Tagebuch', 'Haven AI'],
+      dateSetup: 'Datum einrichten',
+      kicksTitle: 'Kindsbewegungen',
+      timerTitle: 'Wehen-Timer',
+      journalTitle: 'Täglicher Check-In',
+      settingsTitle: 'Einstellungen & Backup'
+    },
+    fr: {
+      nav: ['Suivi', 'Coups', 'Chrono', 'Journal', 'Haven AI'],
+      dateSetup: 'Configurer la date',
+      kicksTitle: 'Compteur de coups',
+      timerTitle: 'Minuteur contractions',
+      journalTitle: 'Bilan du jour',
+      settingsTitle: 'Paramètres & Sauvegarde'
+    },
+    it: {
+      nav: ['Progresso', 'Calci', 'Timer', 'Diario', 'Haven AI'],
+      dateSetup: 'Imposta data',
+      kicksTitle: 'Contacalci',
+      timerTitle: 'Timer contrazioni',
+      journalTitle: 'Check-in giornaliero',
+      settingsTitle: 'Impostazioni & Backup'
+    },
+    es: {
+      nav: ['Progreso', 'Patadas', 'Temporizador', 'Diario', 'Haven AI'],
+      dateSetup: 'Configurar fecha',
+      kicksTitle: 'Contador de patadas',
+      timerTitle: 'Contracciones',
+      journalTitle: 'Registro diario',
+      settingsTitle: 'Ajustes y Respaldo'
+    }
+  };
+
+  function getRegionLangPreference() {
+    try {
+      const saved = localStorage.getItem(REGION_LANG_STORAGE_KEY);
+      if (saved && COUNTRY_LANG_OPTIONS.some((o) => o.id === saved)) return saved;
+    } catch (_) {}
+    return 'auto';
+  }
+
+  function getActiveRegionOption() {
+    const pref = getRegionLangPreference();
+    return COUNTRY_LANG_OPTIONS.find((o) => o.id === pref) || COUNTRY_LANG_OPTIONS[0];
+  }
+
+  function applyRegionLangUi(pref, persistPref = false) {
+    const opt = COUNTRY_LANG_OPTIONS.find((o) => o.id === pref) || COUNTRY_LANG_OPTIONS[0];
+    if (persistPref) {
+      try {
+        localStorage.setItem(REGION_LANG_STORAGE_KEY, opt.id);
+      } catch (_) {}
+    }
+    const langKey = opt.id === 'auto' ? 'en' : opt.id.slice(0, 2);
+    const dict = CORE_UI_I18N[langKey] || CORE_UI_I18N.en;
+    const navLabels = document.querySelectorAll('.bottom-nav .nav-btn span');
+    navLabels.forEach((span, idx) => {
+      if (dict.nav[idx]) span.textContent = dict.nav[idx];
+    });
+    const setH2 = (sel, text) => {
+      const el = document.querySelector(sel);
+      if (el) el.textContent = text;
+    };
+    setH2('#date-setup-card h2', dict.dateSetup);
+    setH2('#tab-kicks h2', dict.kicksTitle);
+    setH2('#tab-contractions h2', dict.timerTitle);
+    setH2('#tab-journal h2', dict.journalTitle);
+    setH2('#settings-modal-title', dict.settingsTitle);
+
+    if (dom.settingsLangBadge) {
+      dom.settingsLangBadge.textContent = opt.id === 'auto' ? 'Auto' : opt.label;
+    }
+    if (dom.settingsLangGroup) {
+      dom.settingsLangGroup.innerHTML = '';
+      COUNTRY_LANG_OPTIONS.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `choice-chip lang-choice-chip${item.id === opt.id ? ' is-selected' : ''}`;
+        btn.dataset.regionLang = item.id;
+        btn.innerHTML = `${item.code ? getCountryFlagSvg(item.code) : '<span>🌍</span>'}<span>${item.label}</span>`;
+        dom.settingsLangGroup.appendChild(btn);
+      });
+    }
+    if (dom.liveWatchFlag) delete dom.liveWatchFlag.dataset.rendered;
+    if (dom.liveWatchDate) delete dom.liveWatchDate.dataset.rendered;
+    if (dom.progressGreetingSub) delete dom.progressGreetingSub.dataset.rendered;
+    if (dom.liveWatchZone) dom.liveWatchZone.textContent = '';
+    updateLiveWatch();
+  }
+
   function detectUserCountryCode() {
+    const opt = getActiveRegionOption();
+    if (opt && opt.code) return opt.code;
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
       if (TZ_TO_COUNTRY[tz]) return TZ_TO_COUNTRY[tz];
@@ -3502,6 +3618,10 @@
         return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.33" fill="#000000"/><rect y="5.33" width="24" height="5.34" fill="#DD0000"/><rect y="10.67" width="24" height="5.33" fill="#FFCE00"/></svg>';
       case 'JP':
         return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#FFFFFF"/><circle cx="12" cy="8" r="4.2" fill="#BC002D"/></svg>';
+      case 'IT':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#CE2B37"/></svg>';
+      case 'ES':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="4" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/><rect y="12" width="24" height="4" fill="#AA151B"/></svg>';
       default:
         return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="2" fill="#E9ECEF"/><circle cx="12" cy="8" r="5" fill="none" stroke="#4A6FA5" stroke-width="1.3"/><ellipse cx="12" cy="8" rx="2.4" ry="5" fill="none" stroke="#4A6FA5" stroke-width="1"/><line x1="7" y1="8" x2="17" y2="8" stroke="#4A6FA5" stroke-width="1"/></svg>';
     }
@@ -3598,6 +3718,7 @@
     if (dom.settingsUserName) dom.settingsUserName.value = getSavedUserName();
     dom.settingsDoctorPhone.value = state.profile.emergencyPhone || '';
     applyThemePreference(getThemePreference(), false);
+    applyRegionLangUi(getRegionLangPreference(), false);
     renderBlossomUi();
     dom.settingsModal.hidden = false;
   }
@@ -5424,6 +5545,25 @@
         showToast(`${label} selected`);
       });
     }
+    if (dom.settingsLangGroup) {
+      dom.settingsLangGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-region-lang]');
+        if (!btn) return;
+        const pref = btn.dataset.regionLang;
+        applyRegionLangUi(pref, true);
+        const opt = COUNTRY_LANG_OPTIONS.find((o) => o.id === pref);
+        if (pref === 'en-US' && state.weightTracker && state.weightTracker.unit !== 'lbs') {
+          state.weightTracker.unit = 'lbs';
+          persist();
+          renderWeightPanel();
+        } else if (pref !== 'auto' && pref !== 'en-US' && state.weightTracker && state.weightTracker.unit !== 'kg') {
+          state.weightTracker.unit = 'kg';
+          persist();
+          renderWeightPanel();
+        }
+        showToast(`${opt ? opt.label : 'Auto'} active`);
+      });
+    }
     dom.openSettingsBtn.addEventListener('click', openSettingsModal);
     dom.closeSettingsBtn.addEventListener('click', closeSettingsModal);
     dom.settingsModal.addEventListener('click', (e) => {
@@ -6480,7 +6620,7 @@
   function init() {
     cacheDom();
     initTheme();
-    updateLiveWatch();
+    applyRegionLangUi(getRegionLangPreference(), false);
     setInterval(updateLiveWatch, 1000);
     if (state.ai && !state.ai.apiKey) {
       state.ai.provider = 'offline';

@@ -5282,6 +5282,26 @@ a:focus-visible,
   border: 1px solid rgba(198, 152, 83, 0.32);
 }
 
+.settings-lang-group {
+  gap: 6px;
+}
+
+.lang-choice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+.lang-choice-chip svg {
+  width: 15px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
 .settings-pin-title {
   font-size: 13.5px;
   color: var(--text-strong);
