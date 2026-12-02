@@ -2841,18 +2841,24 @@
       month: 'short',
       year: 'numeric'
     });
-    const timeStamp = now.toLocaleTimeString(undefined, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    });
+    const timeStamp = now
+      .toLocaleTimeString(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      })
+      .replace(/\b(am|pm)\b/gi, (m) => m.toUpperCase());
+
+    const rawName = (dom.userNameInput && dom.userNameInput.value ? dom.userNameInput.value.trim() : '')
+      || (storageMod && typeof storageMod.getUserName === 'function' ? storageMod.getUserName() : '');
+    const displayName = rawName || 'Mom';
 
     return [
-      `🍼 BellyHaven Update (Week ${week} - ${milestone.name})!`,
+      `🍼 ${displayName}'s BellyHaven Update (Week ${week} - ${milestone.name})!`,
       `📅 ${dateStamp} · ${timeStamp}`,
       `✨ Baby is roughly ${milestone.length} long and moving active!`,
       `🩺 Kicks counted today: ${kicksToday}.`,
-      `💕 Mom's mood: ${momMood}.`,
+      `💕 ${displayName}'s mood: ${momMood}.`,
       'Reminder for dad: Keep mom hydrated and bring snacks! 🥑'
     ].join('\n');
   }
