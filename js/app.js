@@ -2834,8 +2834,21 @@
         ? latestEntry.mood || latestEntry.note.slice(0, 60)
         : 'Doing well!';
 
+    const now = new Date();
+    const dateStamp = now.toLocaleDateString(undefined, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+    const timeStamp = now.toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
     return [
       `🍼 BellyHaven Update (Week ${week} - ${milestone.name})!`,
+      `📅 ${dateStamp} · ${timeStamp}`,
       `✨ Baby is roughly ${milestone.length} long and moving active!`,
       `🩺 Kicks counted today: ${kicksToday}.`,
       `💕 Mom's mood: ${momMood}.`,
