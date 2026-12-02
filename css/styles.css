@@ -6928,6 +6928,24 @@ a:focus-visible,
   border-color: #f2d28b;
 }
 
+:root[data-theme="dark"] .live-watch-pill {
+  background: linear-gradient(135deg, #161410 0%, #0d0d11 100%);
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(242, 210, 139, 0.12);
+}
+
+:root[data-theme="dark"] .live-watch-time {
+  color: #f2d28b;
+}
+
+:root[data-theme="dark"] .live-watch-date {
+  color: #e8dfd3;
+}
+
+:root[data-theme="dark"] .live-watch-zone {
+  color: #c9a959;
+}
+
 :root[data-theme="dark"] .settings-blossom-card {
   background: linear-gradient(135deg, #171411 0%, #111115 100%);
   border-color: rgba(212, 175, 55, 0.45);
