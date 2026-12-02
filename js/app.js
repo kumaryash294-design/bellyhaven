@@ -3471,20 +3471,20 @@
   };
 
   const COUNTRY_LANG_OPTIONS = [
-    { id: 'auto', code: '', label: 'Auto (Device)', locale: undefined },
-    { id: 'en-US', code: 'US', label: 'English (US)', locale: 'en-US' },
-    { id: 'en-GB', code: 'GB', label: 'English (UK)', locale: 'en-GB' },
-    { id: 'en-IN', code: 'IN', label: 'India (EN)', locale: 'en-IN' },
-    { id: 'en-AU', code: 'AU', label: 'Australia', locale: 'en-AU' },
-    { id: 'en-CA', code: 'CA', label: 'Canada', locale: 'en-CA' },
-    { id: 'en-SG', code: 'SG', label: 'Singapore', locale: 'en-SG' },
-    { id: 'en-AE', code: 'AE', label: 'UAE', locale: 'en-AE' },
-    { id: 'de-DE', code: 'DE', label: 'Deutsch', locale: 'de-DE' },
-    { id: 'fr-FR', code: 'FR', label: 'Français', locale: 'fr-FR' },
-    { id: 'it-IT', code: 'IT', label: 'Italiano', locale: 'it-IT' },
-    { id: 'es-ES', code: 'ES', label: 'Español', locale: 'es-ES' },
-    { id: 'nl-NL', code: 'NL', label: 'Nederlands', locale: 'nl-NL' },
-    { id: 'pt-PT', code: 'PT', label: 'Português', locale: 'pt-PT' }
+    { id: 'auto', code: '', label: 'Auto (Device)', locale: undefined, timeZone: undefined },
+    { id: 'en-US', code: 'US', label: 'English (US)', locale: 'en-US', timeZone: 'America/New_York' },
+    { id: 'en-GB', code: 'GB', label: 'English (UK)', locale: 'en-GB', timeZone: 'Europe/London' },
+    { id: 'en-IN', code: 'IN', label: 'India (EN)', locale: 'en-IN', timeZone: 'Asia/Kolkata' },
+    { id: 'en-AU', code: 'AU', label: 'Australia', locale: 'en-AU', timeZone: 'Australia/Sydney' },
+    { id: 'en-CA', code: 'CA', label: 'Canada', locale: 'en-CA', timeZone: 'America/Toronto' },
+    { id: 'en-SG', code: 'SG', label: 'Singapore', locale: 'en-SG', timeZone: 'Asia/Singapore' },
+    { id: 'en-AE', code: 'AE', label: 'UAE', locale: 'en-AE', timeZone: 'Asia/Dubai' },
+    { id: 'de-DE', code: 'DE', label: 'Deutsch', locale: 'de-DE', timeZone: 'Europe/Berlin' },
+    { id: 'fr-FR', code: 'FR', label: 'Français', locale: 'fr-FR', timeZone: 'Europe/Paris' },
+    { id: 'it-IT', code: 'IT', label: 'Italiano', locale: 'it-IT', timeZone: 'Europe/Rome' },
+    { id: 'es-ES', code: 'ES', label: 'Español', locale: 'es-ES', timeZone: 'Europe/Madrid' },
+    { id: 'nl-NL', code: 'NL', label: 'Nederlands', locale: 'nl-NL', timeZone: 'Europe/Amsterdam' },
+    { id: 'pt-PT', code: 'PT', label: 'Português', locale: 'pt-PT', timeZone: 'Europe/Lisbon' }
   ];
 
   const CORE_UI_I18N = {
@@ -3655,6 +3655,7 @@
 
   function formatCountryWatchTime(dateObj, includeSeconds = true) {
     const dt = dateObj instanceof Date ? dateObj : new Date();
+    const opt = getActiveRegionOption();
     try {
       const opts = {
         hour: '2-digit',
@@ -3662,15 +3663,19 @@
         hour12: true
       };
       if (includeSeconds) opts.second = '2-digit';
-      return dt.toLocaleTimeString(undefined, opts).toUpperCase();
+      if (opt && opt.timeZone) opts.timeZone = opt.timeZone;
+      return dt.toLocaleTimeString(opt && opt.locale ? opt.locale : undefined, opts).toUpperCase();
     } catch (_) {
       return dt.toTimeString().slice(0, includeSeconds ? 8 : 5);
     }
   }
 
   function getCountryWatchZoneLabel() {
+    const opt = getActiveRegionOption();
     try {
-      const parts = new Intl.DateTimeFormat(undefined, { timeZoneName: 'short' }).formatToParts(new Date());
+      const fmtOpts = { timeZoneName: 'short' };
+      if (opt && opt.timeZone) fmtOpts.timeZone = opt.timeZone;
+      const parts = new Intl.DateTimeFormat(opt && opt.locale ? opt.locale : undefined, fmtOpts).formatToParts(new Date());
       const tzPart = parts.find((p) => p.type === 'timeZoneName');
       if (tzPart && tzPart.value) return tzPart.value;
       const resolved = Intl.DateTimeFormat().resolvedOptions();
@@ -3678,6 +3683,16 @@
     } catch (_) {
       return '';
     }
+  }
+
+  function getCountryHour(dateObj, timeZone) {
+    try {
+      const opts = { hour: 'numeric', hour12: false };
+      if (timeZone) opts.timeZone = timeZone;
+      const h = parseInt(new Intl.DateTimeFormat('en-US', opts).format(dateObj), 10);
+      if (Number.isFinite(h)) return h % 24;
+    } catch (_) {}
+    return dateObj.getHours();
   }
 
   function getGreetingBannerQuote(code, hour) {
@@ -3697,6 +3712,7 @@
 
   function updateLiveWatch() {
     const now = new Date();
+    const opt = getActiveRegionOption();
     const code = detectUserCountryCode();
     if (dom.liveWatchFlag && !dom.liveWatchFlag.dataset.rendered) {
       dom.liveWatchFlag.innerHTML = `${getCountryFlagSvg(code)}${code ? `<span>${code}</span>` : ''}`;
@@ -3707,7 +3723,9 @@
     }
     if (dom.liveWatchDate && !dom.liveWatchDate.dataset.rendered) {
       try {
-        dom.liveWatchDate.textContent = `· ${now.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}`;
+        const dOpts = { weekday: 'short', day: 'numeric', month: 'short' };
+        if (opt && opt.timeZone) dOpts.timeZone = opt.timeZone;
+        dom.liveWatchDate.textContent = `· ${now.toLocaleDateString(opt && opt.locale ? opt.locale : undefined, dOpts)}`;
       } catch (_) {
         dom.liveWatchDate.textContent = '';
       }
@@ -3717,7 +3735,8 @@
       dom.liveWatchZone.textContent = getCountryWatchZoneLabel();
     }
     if (dom.progressGreetingSub && !dom.progressGreetingSub.dataset.rendered) {
-      dom.progressGreetingSub.textContent = getGreetingBannerQuote(code, now.getHours());
+      const hr = getCountryHour(now, opt && opt.timeZone);
+      dom.progressGreetingSub.textContent = getGreetingBannerQuote(code, hr);
       dom.progressGreetingSub.dataset.rendered = '1';
     }
   }
