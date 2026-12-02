@@ -3821,7 +3821,7 @@
     ctx.textAlign = 'center';
     ctx.fillStyle = '#E5BF78';
     ctx.font = 'bold 26px Georgia, serif';
-    ctx.fillText('👑  BELLYHAVEN ROYAL UPDATE', w / 2, 130);
+    ctx.fillText('👑  BELLYHAVEN MILESTONE  ✨', w / 2, 130);
 
     ctx.fillStyle = '#F4AFC2';
     ctx.font = 'bold 68px Georgia, serif';
@@ -3855,18 +3855,24 @@
     ctx.fillText('Bring a warm glass of water, offer a gentle', w / 2, 825);
     ctx.fillText('shoulder rub, and celebrate this quiet milestone.', w / 2, 868);
 
-    ctx.fillStyle = '#B6A7BD';
+    ctx.fillStyle = '#E5BF78';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('✨ Tracked privately with BellyHaven 💌', w / 2, 975);
+    ctx.fillStyle = '#EFE4EA';
     ctx.font = '20px sans-serif';
-    ctx.fillText('Private & Offline-First  ·  BellyHaven', w / 2, 1020);
+    ctx.fillText('Expecting? Try BellyHaven free for your calm journey', w / 2, 1012);
+    ctx.fillStyle = '#B6A7BD';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('kumaryash294-design.github.io/bellyhaven', w / 2, 1046);
 
     const url = canvas.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = url;
-    a.download = `bellyhaven-partner-week-${weekNum}.png`;
+    a.download = `bellyhaven-milestone-week-${weekNum}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    showToast('👑 Royal Partner Card downloaded!');
+    showToast('📸 Milestone Story Card saved! ✨');
   }
 
   function exportKeepsakeBook() {
