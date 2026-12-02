@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bellyhaven-v49';
+const CACHE_NAME = 'bellyhaven-v50';
 const TTS_CACHE_NAME = 'bellyhaven-tts-assets-v1';
 const ASSETS = [
   './',
