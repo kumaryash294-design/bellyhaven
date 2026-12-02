@@ -26,11 +26,11 @@
   color-scheme: light;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
   --font-serif: 'Fraunces', Georgia, "Times New Roman", serif;
-  --bg: #faf7f5;
-  --bg-muted: #f3ece8;
+  --bg: #faf6f1;
+  --bg-muted: #f4ece3;
   --card: #ffffff;
-  --card-elevated: #fffcfb;
-  --card-highlight: rgba(255, 255, 255, 0.85);
+  --card-elevated: #fffcf8;
+  --card-highlight: rgba(255, 252, 248, 0.88);
   --accent: #C95A78;
   --accent-bright: #D86B85;
   --accent-hover: #b44765;
@@ -38,13 +38,13 @@
   --accent-soft: #fdf0f4;
   --gold: #B68846;
   --gold-bright: #D6A866;
-  --gold-soft: rgba(198, 152, 83, 0.14);
+  --gold-soft: rgba(212, 175, 55, 0.14);
   --text: #3d415a;
   --text-strong: #322b40;
   --text-muted: #666a82;
-  --border: #ebe2de;
-  --shadow: 0 8px 24px rgba(74, 58, 72, 0.06), 0 1px 3px rgba(74, 58, 72, 0.04);
-  --shadow-elevated: 0 18px 46px rgba(68, 48, 66, 0.11), 0 2px 8px rgba(68, 48, 66, 0.05);
+  --border: #e6dcd2;
+  --shadow: 0 8px 26px rgba(142, 59, 82, 0.06), 0 1px 3px rgba(74, 58, 72, 0.04);
+  --shadow-elevated: 0 18px 48px rgba(142, 59, 82, 0.10), 0 2px 8px rgba(68, 48, 66, 0.05);
   --success: #4a7c6b;
   --success-soft: #eef6f2;
   --warning: #a66a2e;
@@ -6822,4 +6822,74 @@ a:focus-visible,
     font-size: 8pt;
     color: #55596d;
   }
+}
+
+/* ---------------- BOUTIQUE LUXURY POLISH (5-PART UPGRADE) ---------------- */
+
+/* 1. Warm Champagne-Ivory Secondary Surfaces */
+.btn-secondary {
+  background: linear-gradient(180deg, #fcf9f4 0%, #f4ece3 100%);
+  border-color: #e2d7c8;
+}
+
+.btn-secondary:hover {
+  background: linear-gradient(180deg, #faf4ec 0%, #efe4d7 100%);
+  border-color: #d6c6b3;
+}
+
+/* 2. Strategic Gold Accents on High-Value Cards */
+.settings-blossom-card,
+.keepsake-entry-card,
+.referral-code-card {
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  box-shadow: 0 10px 28px rgba(182, 136, 70, 0.09);
+}
+
+/* 3. Midnight Velvet Dark Mode */
+:root[data-theme="dark"] {
+  --bg: #16121a;
+  --bg-muted: #1f1926;
+  --card: #1d1724;
+  --card-elevated: #251e2e;
+  --border: rgba(229, 191, 120, 0.16);
+  --shadow: 0 10px 28px rgba(8, 4, 14, 0.45);
+  --shadow-elevated: 0 20px 50px rgba(6, 3, 12, 0.62);
+}
+
+:root[data-theme="dark"] .btn-secondary {
+  background: linear-gradient(180deg, #272031 0%, #201a29 100%);
+  border-color: rgba(229, 191, 120, 0.22);
+  color: #f0e6ec;
+}
+
+/* 4. Frosted Glass + Rose-Tinted Depth on Modals & Bottom Nav */
+.modal-card,
+.bottom-nav,
+.app-header {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.modal-card {
+  background: rgba(255, 252, 248, 0.94);
+  border: 1px solid rgba(226, 215, 200, 0.85);
+}
+
+:root[data-theme="dark"] .modal-card {
+  background: rgba(29, 23, 36, 0.92);
+  border: 1px solid rgba(229, 191, 120, 0.22);
+}
+
+/* 5. Editorial Typography Contrast */
+.modal-header h2,
+.modal-header h3,
+.hero-title,
+.milestone-title {
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+}
+
+.eyebrow,
+.section-eyebrow {
+  letter-spacing: 0.06em;
 }
