@@ -2861,6 +2861,20 @@ a:focus-visible,
   background: #fff4f9;
 }
 
+#partner-email-link,
+#ref-email-link {
+  border-color: #d4af37;
+  color: #3a2a1a;
+  background: linear-gradient(135deg, #fbf6e8 0%, #f3e6c3 100%);
+}
+
+#partner-copy-btn,
+#ref-copy-msg-btn {
+  border-color: #e5b3be;
+  color: #8e3b52;
+  background: #fdf2f4;
+}
+
 /* ---------------- BOUTIQUE MATERNITY FEATURES ---------------- */
 
 /* Feature 4: Gyroscopic 3D Tilt & Specular Glassmorphism on Milestone Card */
@@ -6284,6 +6298,20 @@ a:focus-visible,
   background: rgba(214, 65, 133, 0.15);
   color: #F6A4CA;
   border-color: rgba(214, 65, 133, 0.38);
+}
+
+:root[data-theme="dark"] #partner-email-link,
+:root[data-theme="dark"] #ref-email-link {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(154, 104, 20, 0.16) 100%);
+  color: #F7DF9C;
+  border-color: rgba(212, 175, 55, 0.45);
+}
+
+:root[data-theme="dark"] #partner-copy-btn,
+:root[data-theme="dark"] #ref-copy-msg-btn {
+  background: rgba(200, 109, 133, 0.16);
+  color: #F5B4C5;
+  border-color: rgba(229, 179, 190, 0.38);
 }
 
 :root[data-theme="dark"] .settings-blossom-card {
