@@ -6906,15 +6906,26 @@ a:focus-visible,
 :root[data-theme="dark"] .settings-blossom-card,
 :root[data-theme="dark"] .settings-blossom-card p,
 :root[data-theme="dark"] .settings-blossom-card .muted,
-:root[data-theme="dark"] #referral-modal .care-disclaimer,
-:root[data-theme="dark"] .care-disclaimer,
 :root[data-theme="dark"] #referral-modal .muted {
   color: #e8dfd3;
 }
 
-:root[data-theme="dark"] #referral-modal .care-disclaimer {
-  border-color: rgba(212, 175, 55, 0.28);
-  background: rgba(23, 21, 28, 0.72);
+:root[data-theme="dark"] .care-disclaimer {
+  color: #f2d28b;
+  border-color: rgba(212, 175, 55, 0.42);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.10) 0%, rgba(17, 17, 21, 0.92) 100%);
+}
+
+:root[data-theme="dark"] .file-btn {
+  background: #0c0c10;
+  color: #f2d28b;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .file-btn:hover {
+  background: #151419;
+  border-color: #f2d28b;
 }
 
 :root[data-theme="dark"] .settings-blossom-card {
