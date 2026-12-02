@@ -2849,8 +2849,12 @@
       })
       .replace(/\b(am|pm)\b/gi, (m) => m.toUpperCase());
 
+    let savedName = '';
+    try {
+      savedName = localStorage.getItem('bellyhaven_user_name') || '';
+    } catch (_) {}
     const rawName = (dom.userNameInput && dom.userNameInput.value ? dom.userNameInput.value.trim() : '')
-      || (storageMod && typeof storageMod.getUserName === 'function' ? storageMod.getUserName() : '');
+      || savedName.trim();
     const displayName = rawName || 'Mom';
 
     return [
