@@ -6903,6 +6903,19 @@ a:focus-visible,
   border: 1px solid rgba(212, 175, 55, 0.28);
 }
 
+:root[data-theme="dark"] .settings-blossom-card,
+:root[data-theme="dark"] .settings-blossom-card p,
+:root[data-theme="dark"] .settings-blossom-card .muted,
+:root[data-theme="dark"] #referral-modal .ref-footnote,
+:root[data-theme="dark"] #referral-modal .muted {
+  color: #e8dfd3;
+}
+
+:root[data-theme="dark"] .settings-blossom-card {
+  background: linear-gradient(135deg, #171411 0%, #111115 100%);
+  border-color: rgba(212, 175, 55, 0.45);
+}
+
 /* 5. Editorial Typography Contrast */
 .modal-header h2,
 .modal-header h3,
