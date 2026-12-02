@@ -5404,6 +5404,14 @@ a:focus-visible,
   color: var(--gold-bright);
 }
 
+#ref-hero-quote {
+  border-right: 3px solid #D86B85;
+}
+
+:root[data-theme="dark"] #ref-hero-quote {
+  border-right-color: var(--gold);
+}
+
 .royal-gift-icon {
   display: inline-block;
   vertical-align: -0.18em;
