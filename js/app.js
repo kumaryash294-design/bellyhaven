@@ -435,6 +435,8 @@
     // Emergency & Care Plan
     dom.openCarePlanBtn = $('open-care-plan-btn');
     dom.dashboardBagPill = $('dashboard-bag-pill');
+    dom.dashboardReadinessPill = $('dashboard-readiness-pill');
+    dom.dashboardReadinessFill = $('dashboard-readiness-fill');
     dom.dashboardCareSummary = $('dashboard-care-summary');
     dom.dashboardOpenCarePlanBtn = $('dashboard-open-care-plan-btn');
     dom.dashboardCallDoctorLink = $('dashboard-call-doctor-link');
@@ -498,7 +500,9 @@
     dom.partnerShareModal = $('partner-share-modal');
     dom.closePartnerShareBtn = $('close-partner-share-btn');
     dom.partnerUpdateText = $('partner-update-text');
+    dom.partnerDownloadCardBtn = $('partner-download-card-btn');
     dom.partnerNativeShareBtn = $('partner-native-share-btn');
+    dom.openKeepsakeBookBtn = $('open-keepsake-book-btn');
     dom.partnerSmsLink = $('partner-sms-link');
     dom.partnerWhatsappLink = $('partner-whatsapp-link');
     dom.partnerMessengerBtn = $('partner-messenger-btn');
@@ -2472,6 +2476,7 @@
     if (dom.hospitalBagProgressFill) {
       dom.hospitalBagProgressFill.style.width = `${progress.percent}%`;
     }
+    renderHospitalReadiness();
 
     const container = dom.hospitalBagGroups;
     container.innerHTML = '';
@@ -3769,6 +3774,179 @@
   }
 
   /* ---------------- INTERACTIVE BIRTH PLAN BUILDER ---------------- */
+
+  function renderHospitalReadiness() {
+    if (!carePlan || !carePlan.computeHospitalReadiness) return;
+    const bpCount = birthPlanMod ? birthPlanMod.countSelectedPreferences(birthPlan) : 0;
+    const info = carePlan.computeHospitalReadiness(careContacts, hospitalBagItems, bpCount);
+    if (dom.dashboardReadinessPill) {
+      dom.dashboardReadinessPill.textContent = `${info.score}% · ${info.label}`;
+    }
+    if (dom.dashboardReadinessFill) {
+      dom.dashboardReadinessFill.style.width = `${info.score}%`;
+    }
+  }
+
+  function downloadRoyalPartnerCardPng() {
+    const canvas = document.createElement('canvas');
+    const w = 900;
+    const h = 1125;
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const stats = getCurrentStats();
+    const userName = getSavedUserName() || 'Mama';
+    const weekNum = stats && stats.valid ? stats.weeks : 20;
+    const milestone = calc.getMilestone(weekNum);
+    const kicksToday = calc.computeTodaysKickCount ? calc.computeTodaysKickCount(state.kicks.sessions) : 0;
+    const latestEntry = state.journal.entries && state.journal.entries[0];
+    const moodText = latestEntry && latestEntry.mood ? latestEntry.mood : 'Calm & Steady';
+
+    const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+    bgGrad.addColorStop(0, '#16111D');
+    bgGrad.addColorStop(0.55, '#22172A');
+    bgGrad.addColorStop(1, '#140F1C');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = '#E5BF78';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(36, 36, w - 72, h - 72);
+    ctx.strokeStyle = 'rgba(226, 122, 150, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(52, 52, w - 104, h - 104);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#E5BF78';
+    ctx.font = 'bold 26px Georgia, serif';
+    ctx.fillText('👑  BELLYHAVEN ROYAL UPDATE', w / 2, 130);
+
+    ctx.fillStyle = '#F4AFC2';
+    ctx.font = 'bold 68px Georgia, serif';
+    ctx.fillText(stats && stats.valid ? `Week ${weekNum} (${stats.trimester.label})` : 'Our Little Miracle', w / 2, 240);
+
+    ctx.fillStyle = '#FFF6F9';
+    ctx.font = '32px sans-serif';
+    ctx.fillText(`Baby is the size of a ${milestone.name}`, w / 2, 320);
+
+    ctx.fillStyle = '#B6A7BD';
+    ctx.font = '24px sans-serif';
+    ctx.fillText(`${milestone.length}  ·  ${milestone.weight}`, w / 2, 370);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.fillRect(110, 440, w - 220, 210);
+    ctx.strokeStyle = 'rgba(229, 191, 120, 0.35)';
+    ctx.strokeRect(110, 440, w - 220, 210);
+
+    ctx.fillStyle = '#E5BF78';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(`${userName}'s Check-In Today`, w / 2, 505);
+    ctx.fillStyle = '#FFF6F9';
+    ctx.font = '28px sans-serif';
+    ctx.fillText(`💕 Mood: ${moodText}   ·   👣 Kicks Today: ${kicksToday}`, w / 2, 575);
+
+    ctx.fillStyle = '#F4AFC2';
+    ctx.font = 'italic 30px Georgia, serif';
+    ctx.fillText('“How You Can Support Me This Week:”', w / 2, 760);
+    ctx.fillStyle = '#EFE4EA';
+    ctx.font = '26px sans-serif';
+    ctx.fillText('Bring a warm glass of water, offer a gentle', w / 2, 825);
+    ctx.fillText('shoulder rub, and celebrate this quiet milestone.', w / 2, 868);
+
+    ctx.fillStyle = '#B6A7BD';
+    ctx.font = '20px sans-serif';
+    ctx.fillText('Private & Offline-First  ·  BellyHaven', w / 2, 1020);
+
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bellyhaven-partner-week-${weekNum}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('👑 Royal Partner Card downloaded!');
+  }
+
+  function exportKeepsakeBook() {
+    if (!dom.doctorReport) return;
+    const stats = getCurrentStats();
+    const userName = getSavedUserName() || 'Mama';
+    const weekNum = stats && stats.valid ? stats.weeks : 20;
+    const milestone = calc.getMilestone(weekNum);
+    const savedNames = (babyNamesList || []).slice(0, 8);
+    const photos = (vaultPhotosCache || []).slice(0, 6);
+    const noteObj = babyNotesMod && babyNotesMod.getBabyNote ? babyNotesMod.getBabyNote(weekNum, userName) : null;
+
+    dom.doctorReport.innerHTML = '';
+    const wrap = createEl('div', 'birth-plan-print');
+    const hdr = createEl('div', 'report-header');
+    const left = createEl('div');
+    left.appendChild(createEl('h1', 'report-title', `👑 ${userName}'s 9-Month Pregnancy Keepsake Book`));
+    left.appendChild(createEl('p', 'report-subtitle', 'BellyHaven Royal Memory Edition · Private On-Device Keepsake'));
+    hdr.appendChild(left);
+    wrap.appendChild(hdr);
+
+    const metaGrid = createEl('div', 'report-meta-grid');
+    [
+      ['Stage', stats && stats.valid ? `Week ${stats.weeks} (${stats.trimester.label})` : 'Expecting'],
+      ['Due Date', stats && stats.valid ? stats.eddReadable : 'Set in Date Setup'],
+      ['Baby Size', `${milestone.name} (${milestone.length})`]
+    ].forEach(([lbl, val]) => {
+      const box = createEl('div', 'report-meta-box');
+      box.appendChild(createEl('span', 'report-meta-label', lbl));
+      box.appendChild(createEl('strong', 'report-meta-val', val));
+      metaGrid.appendChild(box);
+    });
+    wrap.appendChild(metaGrid);
+
+    if (noteObj) {
+      const sec = createEl('section', 'report-section');
+      sec.appendChild(createEl('h2', '', `💌 A Note from Baby (Week ${weekNum})`));
+      sec.appendChild(createEl('p', '', `"${noteObj.message}" — ${noteObj.signoff}`));
+      wrap.appendChild(sec);
+    }
+
+    if (savedNames.length > 0) {
+      const sec = createEl('section', 'report-section');
+      sec.appendChild(createEl('h2', '', '✨ Shortlisted Baby Names'));
+      const ul = createEl('ul', 'report-summary-list');
+      savedNames.forEach((n) => {
+        ul.appendChild(createEl('li', '', `${n.name}${n.meaning ? ` — ${n.meaning}` : ''}`));
+      });
+      sec.appendChild(ul);
+      wrap.appendChild(sec);
+    }
+
+    if (photos.length > 0) {
+      const sec = createEl('section', 'report-section');
+      sec.appendChild(createEl('h2', '', '📸 Bump & Scan Memories'));
+      const pGrid = createEl('div', 'bp-print-categories');
+      photos.forEach((p) => {
+        const card = createEl('div', 'bp-print-cat-card');
+        if (p.dataUrl) {
+          const img = document.createElement('img');
+          img.src = p.dataUrl;
+          img.alt = p.caption || 'Bump memory';
+          img.style.maxWidth = '100%';
+          img.style.maxHeight = '160px';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '6px';
+          card.appendChild(img);
+        }
+        card.appendChild(createEl('p', '', `Week ${p.week || '-'} · ${p.caption || 'Precious Moment'}`));
+        pGrid.appendChild(card);
+      });
+      sec.appendChild(pGrid);
+      wrap.appendChild(sec);
+    }
+
+    dom.doctorReport.appendChild(wrap);
+    if (typeof window.print === 'function') {
+      window.print();
+    }
+  }
 
   function renderBirthPlanSummary() {
     if (!birthPlanMod) return;
@@ -5879,8 +6057,16 @@
         updatePartnerShareLinks(dom.partnerUpdateText.value);
       });
     }
+    if (dom.partnerDownloadCardBtn) {
+      dom.partnerDownloadCardBtn.addEventListener('click', downloadRoyalPartnerCardPng);
+    }
     if (dom.partnerNativeShareBtn) {
       dom.partnerNativeShareBtn.addEventListener('click', handlePartnerNativeShare);
+    }
+    if (dom.openKeepsakeBookBtn) {
+      dom.openKeepsakeBookBtn.addEventListener('click', () => {
+        runWithProGate('keepsake-book', exportKeepsakeBook);
+      });
     }
     if (dom.partnerSmsLink) {
       dom.partnerSmsLink.addEventListener('click', () => {

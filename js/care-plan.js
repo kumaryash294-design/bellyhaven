@@ -271,6 +271,20 @@
     safeRemove(storage, HOSPITAL_BAG_KEY);
   }
 
+  function computeHospitalReadiness(careContacts, bagItems, birthPlanCount) {
+    const c = sanitizeContacts(careContacts);
+    const bag = getHospitalBagProgress(bagItems);
+    const bpCount = Math.max(0, Number(birthPlanCount) || 0);
+    let score = 0;
+    if (c.doctorPhone) score += 25;
+    if (c.partnerPhone) score += 15;
+    score += Math.round((bag.percent / 100) * 35);
+    score += Math.min(25, Math.round((Math.min(bpCount, 4) / 4) * 25));
+    score = Math.min(100, Math.max(0, score));
+    const label = score >= 85 ? 'Delivery Ready ✨' : score >= 50 ? 'Well On Track' : 'Getting Started';
+    return { score, label, bagPercent: bag.percent };
+  }
+
   return {
     CARE_CONTACTS_KEY,
     HOSPITAL_BAG_KEY,
@@ -292,6 +306,7 @@
     addCustomHospitalBagItem,
     removeCustomHospitalBagItem,
     getHospitalBagProgress,
+    computeHospitalReadiness,
     clearCarePlanStorage
   };
 });

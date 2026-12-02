@@ -477,6 +477,15 @@
             <span id="dashboard-bag-pill" class="care-pill">0 of 19 packed</span>
           </div>
           <p id="dashboard-care-summary" class="helper-text">Save your OB-GYN contacts, hospital bag checklist, and clinical warning signs offline.</p>
+          <div class="readiness-strip">
+            <div class="card-header-row" style="margin-bottom: 6px;">
+              <span class="field-label" style="margin: 0;">&#128081; Delivery Readiness</span>
+              <span id="dashboard-readiness-pill" class="care-pill care-pill-subtle">0% Ready</span>
+            </div>
+            <div class="linear-progress" aria-hidden="true" style="margin-bottom: 10px;">
+              <div id="dashboard-readiness-fill" class="linear-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
           <div class="care-entry-actions">
             <button type="button" id="dashboard-open-care-plan-btn" class="btn care-btn-rose">Open Care Plan</button>
             <a id="dashboard-call-doctor-link" class="btn care-btn-outline" role="button">Call Doctor</a>
@@ -536,6 +545,7 @@
             <button type="button" id="open-partner-share-btn" class="btn care-btn-rose">Share Update with Partner &#128140;</button>
             <button type="button" id="open-referral-btn" class="btn care-btn-outline">Pass the Calm &amp; Unlock Perks <svg class="royal-gift-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg></button>
           </div>
+          <button type="button" id="open-keepsake-book-btn" class="btn btn-secondary" style="margin-top: 8px;">&#128214; 9-Month Pregnancy Keepsake Book &#10024;</button>
         </div>
 
         <div class="disclaimer-box">
@@ -1350,7 +1360,8 @@
       </div>
 
       <div class="stack-actions">
-        <button type="button" id="partner-native-share-btn" class="btn care-btn-rose">Share via Device (All Apps)</button>
+        <button type="button" id="partner-download-card-btn" class="btn care-btn-rose">&#128081; Download Royal Partner Card (PNG)</button>
+        <button type="button" id="partner-native-share-btn" class="btn care-btn-outline">Share via Device (All Apps)</button>
         <div class="partner-share-grid" role="group" aria-label="Quick share channels">
           <a id="partner-sms-link" class="btn care-btn-outline partner-share-btn is-sms">
             <svg class="partner-share-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
