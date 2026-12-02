@@ -4012,10 +4012,17 @@
       dom.settingsBlossomBadge.textContent = unlocked ? 'Blossom Active ✨' : 'PRO';
     }
     if (dom.settingsBlossomDesc) {
-      const shortHint = referralMod ? ` ${referralMod.getShortDiscountHint(referralState)}` : '';
-      dom.settingsBlossomDesc.textContent = unlocked
-        ? `Unlocked${receipt && receipt.planTitle ? ` (${receipt.planTitle})` : ''} — Unlimited Haven AI, PDF doctor reports & 1-page Birth Plan exports.`
-        : `Unlock unlimited Haven AI chat, PDF doctor reports & Birth Plan exports.${shortHint}`;
+      if (unlocked) {
+        dom.settingsBlossomDesc.textContent = `Unlocked${receipt && receipt.planTitle ? ` (${receipt.planTitle})` : ''} — Unlimited Haven AI, PDF doctor reports & 1-page Birth Plan exports.`;
+      } else {
+        const rawHint = referralMod ? referralMod.getShortDiscountHint(referralState).replace(/^[✨🎁]\s*/, '') : '';
+        dom.settingsBlossomDesc.textContent = 'Unlock unlimited Haven AI chat, PDF doctor reports & Birth Plan exports. ';
+        if (rawHint) {
+          const giftSvg = '<svg class="royal-gift-icon is-title" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin:0 4px 0 0;"><rect x="3" y="8" width="18" height="4" rx="1"></rect><path d="M12 8v13"></path><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path></svg>';
+          dom.settingsBlossomDesc.insertAdjacentHTML('beforeend', giftSvg);
+          dom.settingsBlossomDesc.appendChild(document.createTextNode(rawHint));
+        }
+      }
     }
     if (dom.settingsUpgradeBlossomBtn) {
       dom.settingsUpgradeBlossomBtn.textContent = unlocked ? 'Blossom Unlocked ✨' : 'Upgrade to Blossom ✨';
