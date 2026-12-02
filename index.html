@@ -1622,10 +1622,16 @@
             <label for="vault-photo-caption">Memory Caption (optional)</label>
             <input type="text" id="vault-photo-caption" maxlength="100" placeholder="e.g. First baby flutter week!">
           </div>
-          <label class="btn care-btn-rose file-btn">
-            &#128247; Choose / Capture Photo
-            <input type="file" id="vault-photo-input" accept="image/*" hidden>
-          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <label class="btn care-btn-rose file-btn">
+              &#128444;&#65039; Choose Photo
+              <input type="file" id="vault-photo-input" accept="image/*" hidden>
+            </label>
+            <label class="btn care-btn-rose file-btn">
+              &#128247; Capture Photo
+              <input type="file" id="vault-camera-input" accept="image/*" capture="environment" hidden>
+            </label>
+          </div>
         </form>
         <div id="photo-vault-grid" class="photo-vault-grid"></div>
       </div>

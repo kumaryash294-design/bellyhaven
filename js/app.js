@@ -342,6 +342,7 @@
     dom.vaultPhotoTag = $('vault-photo-tag');
     dom.vaultPhotoCaption = $('vault-photo-caption');
     dom.vaultPhotoInput = $('vault-photo-input');
+    dom.vaultCameraInput = $('vault-camera-input');
     dom.photoVaultGrid = $('photo-vault-grid');
 
     dom.openBabyNamesBtn = $('open-baby-names-btn');
@@ -6343,8 +6344,8 @@
         if (e.target === dom.photoVaultModal) closePhotoVaultModal();
       });
     }
-    if (dom.vaultPhotoInput && vaultMod) {
-      dom.vaultPhotoInput.addEventListener('change', async (e) => {
+    if ((dom.vaultPhotoInput || dom.vaultCameraInput) && vaultMod) {
+      const handleVaultPhotoChange = async (e) => {
         const file = e.target.files && e.target.files[0];
         e.target.value = '';
         if (!file) return;
@@ -6370,7 +6371,9 @@
         } catch (_) {
           showToast('Could not process selected photo');
         }
-      });
+      };
+      if (dom.vaultPhotoInput) dom.vaultPhotoInput.addEventListener('change', handleVaultPhotoChange);
+      if (dom.vaultCameraInput) dom.vaultCameraInput.addEventListener('change', handleVaultPhotoChange);
     }
 
     // Baby Name Shortlist Modal
