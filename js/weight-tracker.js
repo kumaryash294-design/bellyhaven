@@ -405,9 +405,9 @@
         'text',
         {
           x: margin.left - 6,
-          y: margin.top - 5,
+          y: Math.max(9, margin.top - 9),
           'text-anchor': 'end',
-          'font-size': 9,
+          'font-size': 8.8,
           'font-weight': 700,
           fill: 'var(--chart-accent, #C4737E)'
         },
