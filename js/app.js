@@ -575,6 +575,9 @@
     dom.refNativeShareBtn = $('ref-native-share-btn');
     dom.refSmsLink = $('ref-sms-link');
     dom.refWhatsappLink = $('ref-whatsapp-link');
+    dom.refMessengerBtn = $('ref-messenger-btn');
+    dom.refInstagramBtn = $('ref-instagram-btn');
+    dom.refEmailLink = $('ref-email-link');
     dom.refTierBuddy = $('ref-tier-buddy');
     dom.refTierBuddyBadge = $('ref-tier-buddy-badge');
     dom.refTierOne = $('ref-tier-one');
@@ -6855,6 +6858,33 @@
     }
     if (dom.refWhatsappLink) {
       dom.refWhatsappLink.addEventListener('click', completeReferralShareReward);
+    }
+    if (dom.refMessengerBtn && referralMod) {
+      dom.refMessengerBtn.addEventListener('click', async () => {
+        const userName = store.loadUserName ? store.loadUserName() : '';
+        const href = typeof window !== 'undefined' && window.location ? window.location.href : '';
+        await copyTextWithFallback(referralMod.buildReferralShareMessage(referralState, href, userName));
+        completeReferralShareReward();
+        showToast('Copied invite! Paste in Messenger 💬');
+      });
+    }
+    if (dom.refInstagramBtn && referralMod) {
+      dom.refInstagramBtn.addEventListener('click', async () => {
+        const userName = store.loadUserName ? store.loadUserName() : '';
+        const href = typeof window !== 'undefined' && window.location ? window.location.href : '';
+        await copyTextWithFallback(referralMod.buildReferralShareMessage(referralState, href, userName));
+        completeReferralShareReward();
+        showToast('Copied invite! Paste in Instagram DM ✨');
+      });
+    }
+    if (dom.refEmailLink && referralMod) {
+      dom.refEmailLink.addEventListener('click', () => {
+        const userName = store.loadUserName ? store.loadUserName() : '';
+        const href = typeof window !== 'undefined' && window.location ? window.location.href : '';
+        const msg = referralMod.buildReferralShareMessage(referralState, href, userName);
+        dom.refEmailLink.href = `mailto:?subject=${encodeURIComponent('A calm pregnancy gift for you ($5 Off BellyHaven)')}&body=${encodeURIComponent(msg)}`;
+        completeReferralShareReward();
+      });
     }
     if (dom.refUseOfferBtn) {
       dom.refUseOfferBtn.addEventListener('click', () => {
