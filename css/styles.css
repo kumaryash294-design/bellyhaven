@@ -5404,11 +5404,21 @@ a:focus-visible,
   color: var(--gold-bright);
 }
 
+.referral-card {
+  border-left: 3px solid rgba(182, 136, 70, 0.35);
+  border-right: 3px solid rgba(182, 136, 70, 0.35);
+}
+
 #ref-hero-quote {
   border-right: 3px solid #D86B85;
 }
 
-:root[data-theme="dark"] #ref-hero-quote {
+:root[data-theme="dark"] .referral-card {
+  border-left: 3px solid rgba(182, 136, 70, 0.35);
+  border-right: 3px solid rgba(182, 136, 70, 0.35);
+}
+
+#ref-hero-quote {
   border-right-color: var(--gold);
 }
 
