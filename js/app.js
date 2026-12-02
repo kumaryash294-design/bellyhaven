@@ -3475,10 +3475,16 @@
     { id: 'en-US', code: 'US', label: 'English (US)', locale: 'en-US' },
     { id: 'en-GB', code: 'GB', label: 'English (UK)', locale: 'en-GB' },
     { id: 'en-IN', code: 'IN', label: 'India (EN)', locale: 'en-IN' },
+    { id: 'en-AU', code: 'AU', label: 'Australia', locale: 'en-AU' },
+    { id: 'en-CA', code: 'CA', label: 'Canada', locale: 'en-CA' },
+    { id: 'en-SG', code: 'SG', label: 'Singapore', locale: 'en-SG' },
+    { id: 'en-AE', code: 'AE', label: 'UAE', locale: 'en-AE' },
     { id: 'de-DE', code: 'DE', label: 'Deutsch', locale: 'de-DE' },
     { id: 'fr-FR', code: 'FR', label: 'Français', locale: 'fr-FR' },
     { id: 'it-IT', code: 'IT', label: 'Italiano', locale: 'it-IT' },
-    { id: 'es-ES', code: 'ES', label: 'Español', locale: 'es-ES' }
+    { id: 'es-ES', code: 'ES', label: 'Español', locale: 'es-ES' },
+    { id: 'nl-NL', code: 'NL', label: 'Nederlands', locale: 'nl-NL' },
+    { id: 'pt-PT', code: 'PT', label: 'Português', locale: 'pt-PT' }
   ];
 
   const CORE_UI_I18N = {
@@ -3521,6 +3527,22 @@
       timerTitle: 'Contracciones',
       journalTitle: 'Registro diario',
       settingsTitle: 'Ajustes y Respaldo'
+    },
+    nl: {
+      nav: ['Voortgang', 'Schopjes', 'Timer', 'Dagboek', 'Haven AI'],
+      dateSetup: 'Datum instellen',
+      kicksTitle: 'Schopjesteller',
+      timerTitle: 'Weeëntimer',
+      journalTitle: 'Dagelijkse check-in',
+      settingsTitle: 'Instellingen & Back-up'
+    },
+    pt: {
+      nav: ['Progresso', 'Chutes', 'Timer', 'Diário', 'Haven AI'],
+      dateSetup: 'Definir data',
+      kicksTitle: 'Contador de chutes',
+      timerTitle: 'Contrações',
+      journalTitle: 'Check-in diário',
+      settingsTitle: 'Configurações & Backup'
     }
   };
 
@@ -3622,6 +3644,10 @@
         return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#FFFFFF"/><rect x="16" width="8" height="16" fill="#CE2B37"/></svg>';
       case 'ES':
         return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="4" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/><rect y="12" width="24" height="4" fill="#AA151B"/></svg>';
+      case 'NL':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.33" fill="#AE1C28"/><rect y="5.33" width="24" height="5.34" fill="#FFFFFF"/><rect y="10.67" width="24" height="5.33" fill="#21468B"/></svg>';
+      case 'PT':
+        return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="9.6" height="16" fill="#006600"/><rect x="9.6" width="14.4" height="16" fill="#FF0000"/><circle cx="9.6" cy="8" r="2.6" fill="#FFCC00"/></svg>';
       default:
         return '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="2" fill="#E9ECEF"/><circle cx="12" cy="8" r="5" fill="none" stroke="#4A6FA5" stroke-width="1.3"/><ellipse cx="12" cy="8" rx="2.4" ry="5" fill="none" stroke="#4A6FA5" stroke-width="1"/><line x1="7" y1="8" x2="17" y2="8" stroke="#4A6FA5" stroke-width="1"/></svg>';
     }
