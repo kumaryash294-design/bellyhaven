@@ -6975,3 +6975,24 @@ a:focus-visible,
 .section-eyebrow {
   letter-spacing: 0.06em;
 }
+
+/* 6. Classic Royal Ambient Lighting on Progress Hero Card */
+#progress-dashboard-card {
+  background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.14) 0%, rgba(201, 90, 120, 0.07) 38%, #fffcf8 78%);
+  border-color: rgba(212, 175, 55, 0.34);
+  box-shadow: 0 14px 36px rgba(182, 136, 70, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+#progress-dashboard-card .progress-ring {
+  filter: drop-shadow(0 6px 18px rgba(212, 175, 55, 0.16));
+}
+
+:root[data-theme="dark"] #progress-dashboard-card {
+  background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16) 0%, rgba(17, 17, 21, 0.98) 68%);
+  border-color: rgba(212, 175, 55, 0.38);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(242, 210, 139, 0.10);
+}
+
+:root[data-theme="dark"] #progress-dashboard-card .progress-ring {
+  filter: drop-shadow(0 6px 20px rgba(212, 175, 55, 0.24));
+}
