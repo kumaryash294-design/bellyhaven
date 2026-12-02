@@ -5404,6 +5404,19 @@ a:focus-visible,
   color: var(--gold-bright);
 }
 
+.royal-gift-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  margin-left: 5px;
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+.royal-gift-icon.is-title {
+  color: var(--gold);
+  vertical-align: -0.15em;
+}
+
 /* Custom Sleek Scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
