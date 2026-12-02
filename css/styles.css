@@ -6920,7 +6920,10 @@ a:focus-visible,
 }
 
 :root[data-theme="dark"] .file-btn,
-:root[data-theme="dark"] #ref-native-share-btn {
+:root[data-theme="dark"] #ref-native-share-btn,
+:root[data-theme="dark"] .care-btn-rose,
+:root[data-theme="dark"] #open-referral-btn,
+:root[data-theme="dark"] #settings-blossom-upgrade-btn {
   background: #0c0c10;
   color: #f2d28b;
   border: 1px solid rgba(212, 175, 55, 0.55);
@@ -6928,7 +6931,10 @@ a:focus-visible,
 }
 
 :root[data-theme="dark"] .file-btn:hover,
-:root[data-theme="dark"] #ref-native-share-btn:hover {
+:root[data-theme="dark"] #ref-native-share-btn:hover,
+:root[data-theme="dark"] .care-btn-rose:hover,
+:root[data-theme="dark"] #open-referral-btn:hover,
+:root[data-theme="dark"] #settings-blossom-upgrade-btn:hover {
   background: #151419;
   border-color: #f2d28b;
 }
