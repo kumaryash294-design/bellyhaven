@@ -578,6 +578,7 @@
     dom.refMessengerBtn = $('ref-messenger-btn');
     dom.refInstagramBtn = $('ref-instagram-btn');
     dom.refEmailLink = $('ref-email-link');
+    dom.refCopyMsgBtn = $('ref-copy-msg-btn');
     dom.refTierBuddy = $('ref-tier-buddy');
     dom.refTierBuddyBadge = $('ref-tier-buddy-badge');
     dom.refTierOne = $('ref-tier-one');
@@ -6884,6 +6885,15 @@
         const msg = referralMod.buildReferralShareMessage(referralState, href, userName);
         dom.refEmailLink.href = `mailto:?subject=${encodeURIComponent('A calm pregnancy gift for you ($5 Off BellyHaven)')}&body=${encodeURIComponent(msg)}`;
         completeReferralShareReward();
+      });
+    }
+    if (dom.refCopyMsgBtn && referralMod) {
+      dom.refCopyMsgBtn.addEventListener('click', async () => {
+        const userName = store.loadUserName ? store.loadUserName() : '';
+        const href = typeof window !== 'undefined' && window.location ? window.location.href : '';
+        await copyTextWithFallback(referralMod.buildReferralShareMessage(referralState, href, userName));
+        completeReferralShareReward();
+        showToast('Invite message copied ✨');
       });
     }
     if (dom.refUseOfferBtn) {

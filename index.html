@@ -1855,13 +1855,28 @@
               </a>
               <button type="button" id="ref-messenger-btn" class="btn care-btn-outline partner-share-btn is-messenger">
                 <svg class="partner-share-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                  <path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.9 1.44 5.5 3.7 7.2V22l3.4-1.87c.9.25 1.88.38 2.9.38 5.52 0 10-4.14 10-9.26S17.52 2 12 2zm1 12.46l-2.55-2.72-4.96 2.72 5.45-5.78 2.61 2.72 4.9-2.72-5.45 5.78z" fill="url(#msg-brand-grad)"/>
+                  <defs>
+                    <linearGradient id="ref-msg-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#0084FF"/>
+                      <stop offset="55%" stop-color="#6A4BFF"/>
+                      <stop offset="100%" stop-color="#FF5277"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M12 2C6.48 2 2 6.14 2 11.25c0 2.9 1.44 5.5 3.7 7.2V22l3.4-1.87c.9.25 1.88.38 2.9.38 5.52 0 10-4.14 10-9.26S17.52 2 12 2zm1 12.46l-2.55-2.72-4.96 2.72 5.45-5.78 2.61 2.72 4.9-2.72-5.45 5.78z" fill="url(#ref-msg-grad)"/>
                 </svg>
                 <span>Messenger</span>
               </button>
               <button type="button" id="ref-instagram-btn" class="btn care-btn-outline partner-share-btn is-instagram">
                 <svg class="partner-share-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                  <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ig-brand-grad)"/>
+                  <defs>
+                    <linearGradient id="ref-ig-grad" x1="15%" y1="100%" x2="85%" y2="0%">
+                      <stop offset="0%" stop-color="#FEDA75"/>
+                      <stop offset="30%" stop-color="#FA7E1E"/>
+                      <stop offset="65%" stop-color="#D62976"/>
+                      <stop offset="100%" stop-color="#4F5BD5"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ref-ig-grad)"/>
                   <rect x="5.5" y="5.5" width="13" height="13" rx="3.8" fill="none" stroke="#ffffff" stroke-width="1.7"/>
                   <circle cx="12" cy="12" r="3.2" fill="none" stroke="#ffffff" stroke-width="1.7"/>
                   <circle cx="16.2" cy="7.8" r="1.05" fill="#ffffff"/>
@@ -1875,6 +1890,13 @@
                 </svg>
                 <span>Email</span>
               </a>
+              <button type="button" id="ref-copy-msg-btn" class="btn btn-secondary partner-share-btn">
+                <svg class="partner-share-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="11" height="11" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span>Copy</span>
+              </button>
             </div>
           </div>
         </div>
