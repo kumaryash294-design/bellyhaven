@@ -6071,7 +6071,14 @@
     }
     if (dom.openKeepsakeBookBtn) {
       dom.openKeepsakeBookBtn.addEventListener('click', () => {
-        runWithProGate('keepsake-book', exportKeepsakeBook);
+        if (!isBlossomPro()) {
+          openBlossomPaywall(
+            'Unlock your printable 9-Month Pregnancy Keepsake Book ✨ with BellyHaven Blossom PRO.',
+            () => exportKeepsakeBook()
+          );
+          return;
+        }
+        exportKeepsakeBook();
       });
     }
     if (dom.partnerSmsLink) {
