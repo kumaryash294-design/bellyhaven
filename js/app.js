@@ -3890,9 +3890,12 @@
     ctx.fillStyle = '#EFE4EA';
     ctx.font = '20px sans-serif';
     ctx.fillText('Expecting? Try BellyHaven free for your calm journey', w / 2, 1012);
-    ctx.fillStyle = '#B6A7BD';
-    ctx.font = '18px sans-serif';
-    ctx.fillText('kumaryash294-design.github.io/bellyhaven', w / 2, 1046);
+    ctx.fillStyle = '#F2D28B';
+    ctx.font = 'bold 18px sans-serif';
+    const footerUrl = 'https://kumaryash294-design.github.io/bellyhaven';
+    ctx.fillText(footerUrl, w / 2, 1046);
+    const urlW = ctx.measureText(footerUrl).width;
+    ctx.fillRect((w - urlW) / 2, 1051, urlW, 1.5);
 
     const url = canvas.toDataURL('image/png');
     const a = document.createElement('a');
