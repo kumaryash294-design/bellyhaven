@@ -6906,9 +6906,15 @@ a:focus-visible,
 :root[data-theme="dark"] .settings-blossom-card,
 :root[data-theme="dark"] .settings-blossom-card p,
 :root[data-theme="dark"] .settings-blossom-card .muted,
-:root[data-theme="dark"] #referral-modal .ref-footnote,
+:root[data-theme="dark"] #referral-modal .care-disclaimer,
+:root[data-theme="dark"] .care-disclaimer,
 :root[data-theme="dark"] #referral-modal .muted {
   color: #e8dfd3;
+}
+
+:root[data-theme="dark"] #referral-modal .care-disclaimer {
+  border-color: rgba(212, 175, 55, 0.28);
+  background: rgba(23, 21, 28, 0.72);
 }
 
 :root[data-theme="dark"] .settings-blossom-card {
