@@ -1627,12 +1627,19 @@
               &#128444;&#65039; Choose Photo
               <input type="file" id="vault-photo-input" accept="image/*" hidden>
             </label>
-            <label class="btn care-btn-rose file-btn">
+            <button type="button" id="vault-capture-btn" class="btn care-btn-rose file-btn">
               &#128247; Capture Photo
-              <input type="file" id="vault-camera-input" accept="image/*" capture="environment" hidden>
-            </label>
+            </button>
+            <input type="file" id="vault-camera-input" accept="image/*" capture="environment" hidden>
           </div>
         </form>
+        <div id="vault-camera-overlay" hidden style="margin:12px 0;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--bg-muted);text-align:center;">
+          <video id="vault-camera-video" autoplay playsinline muted style="width:100%;max-height:260px;border-radius:10px;background:#000;object-fit:cover;"></video>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+            <button type="button" id="vault-camera-snap-btn" class="btn btn-primary">&#128248; Take Photo</button>
+            <button type="button" id="vault-camera-cancel-btn" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
         <div id="photo-vault-grid" class="photo-vault-grid"></div>
       </div>
     </div>

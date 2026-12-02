@@ -2843,7 +2843,8 @@
     });
     const timeStamp = now.toLocaleTimeString(undefined, {
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
+      hour12: true
     });
 
     return [
@@ -6357,36 +6358,88 @@
         if (e.target === dom.photoVaultModal) closePhotoVaultModal();
       });
     }
-    if ((dom.vaultPhotoInput || dom.vaultCameraInput) && vaultMod) {
+    if ((dom.vaultPhotoInput || dom.vaultCameraInput || $('vault-capture-btn')) && vaultMod) {
+      const saveVaultDataUrl = async (dataUrl) => {
+        await refreshVaultPhotos();
+        if (vaultPhotosCache.length >= vaultMod.FREE_VAULT_PHOTO_LIMIT && !isBlossomPro()) {
+          openBlossomPaywall(PHOTO_VAULT_PAYWALL_MSG);
+          return false;
+        }
+        const weekVal = dom.vaultPhotoWeek ? parseInt(dom.vaultPhotoWeek.value, 10) : 16;
+        const tagVal = dom.vaultPhotoTag ? dom.vaultPhotoTag.value : 'bump';
+        const capVal = dom.vaultPhotoCaption ? dom.vaultPhotoCaption.value : '';
+        await vaultMod.saveVaultPhoto({
+          dataUrl,
+          week: Number.isFinite(weekVal) ? weekVal : 16,
+          tag: tagVal,
+          caption: capVal
+        });
+        if (dom.vaultPhotoCaption) dom.vaultPhotoCaption.value = '';
+        await refreshVaultPhotos();
+        showToast('Photo saved privately in device Vault');
+        return true;
+      };
+
       const handleVaultPhotoChange = async (e) => {
         const file = e.target.files && e.target.files[0];
         e.target.value = '';
         if (!file) return;
-        await refreshVaultPhotos();
-        if (vaultPhotosCache.length >= vaultMod.FREE_VAULT_PHOTO_LIMIT && !isBlossomPro()) {
-          openBlossomPaywall(PHOTO_VAULT_PAYWALL_MSG);
-          return;
-        }
         try {
           const dataUrl = await vaultMod.resizeImageFileToDataUrl(file);
-          const weekVal = dom.vaultPhotoWeek ? parseInt(dom.vaultPhotoWeek.value, 10) : 16;
-          const tagVal = dom.vaultPhotoTag ? dom.vaultPhotoTag.value : 'bump';
-          const capVal = dom.vaultPhotoCaption ? dom.vaultPhotoCaption.value : '';
-          await vaultMod.saveVaultPhoto({
-            dataUrl,
-            week: Number.isFinite(weekVal) ? weekVal : 16,
-            tag: tagVal,
-            caption: capVal
-          });
-          if (dom.vaultPhotoCaption) dom.vaultPhotoCaption.value = '';
-          await refreshVaultPhotos();
-          showToast('Photo saved privately in device Vault');
+          await saveVaultDataUrl(dataUrl);
         } catch (_) {
           showToast('Could not process selected photo');
         }
       };
       if (dom.vaultPhotoInput) dom.vaultPhotoInput.addEventListener('change', handleVaultPhotoChange);
       if (dom.vaultCameraInput) dom.vaultCameraInput.addEventListener('change', handleVaultPhotoChange);
+
+      const captureBtn = $('vault-capture-btn');
+      const camOverlay = $('vault-camera-overlay');
+      const camVideo = $('vault-camera-video');
+      const camSnapBtn = $('vault-camera-snap-btn');
+      const camCancelBtn = $('vault-camera-cancel-btn');
+      let camStream = null;
+
+      const stopCamStream = () => {
+        if (camStream) {
+          camStream.getTracks().forEach((t) => t.stop());
+          camStream = null;
+        }
+        if (camVideo) camVideo.srcObject = null;
+        if (camOverlay) camOverlay.hidden = true;
+      };
+
+      if (captureBtn) {
+        captureBtn.addEventListener('click', async () => {
+          const isMobileOrTablet = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+          if (isMobileOrTablet || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            if (dom.vaultCameraInput) dom.vaultCameraInput.click();
+            return;
+          }
+          try {
+            camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+            if (camVideo) camVideo.srcObject = camStream;
+            if (camOverlay) camOverlay.hidden = false;
+          } catch (_) {
+            if (dom.vaultCameraInput) dom.vaultCameraInput.click();
+          }
+        });
+      }
+      if (camCancelBtn) camCancelBtn.addEventListener('click', stopCamStream);
+      if (camSnapBtn && camVideo) {
+        camSnapBtn.addEventListener('click', async () => {
+          const w = camVideo.videoWidth || 640;
+          const h = camVideo.videoHeight || 480;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(camVideo, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          stopCamStream();
+          await saveVaultDataUrl(dataUrl);
+        });
+      }
     }
 
     // Baby Name Shortlist Modal
