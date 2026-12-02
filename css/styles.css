@@ -6919,14 +6919,16 @@ a:focus-visible,
   background: linear-gradient(135deg, rgba(212, 175, 55, 0.10) 0%, rgba(17, 17, 21, 0.92) 100%);
 }
 
-:root[data-theme="dark"] .file-btn {
+:root[data-theme="dark"] .file-btn,
+:root[data-theme="dark"] #ref-native-share-btn {
   background: #0c0c10;
   color: #f2d28b;
   border: 1px solid rgba(212, 175, 55, 0.55);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-:root[data-theme="dark"] .file-btn:hover {
+:root[data-theme="dark"] .file-btn:hover,
+:root[data-theme="dark"] #ref-native-share-btn:hover {
   background: #151419;
   border-color: #f2d28b;
 }
