@@ -5423,6 +5423,26 @@ a:focus-visible,
   border-right-color: var(--gold);
 }
 
+#open-keepsake-book-btn {
+  background: linear-gradient(135deg, #FFF7E8 0%, #F5DFB8 100%);
+  border: 1px solid rgba(182, 136, 70, 0.58);
+  color: #734E18;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(182, 136, 70, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+#open-keepsake-book-btn:hover {
+  background: linear-gradient(135deg, #FFF2D8 0%, #EED29E 100%);
+  border-color: var(--gold);
+}
+
+:root[data-theme="dark"] #open-keepsake-book-btn {
+  background: linear-gradient(135deg, rgba(229, 191, 120, 0.2) 0%, rgba(182, 136, 70, 0.28) 100%);
+  border-color: rgba(229, 191, 120, 0.48);
+  color: #F8DDA6;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 240, 210, 0.15);
+}
+
 .royal-gift-icon {
   display: inline-block;
   vertical-align: -0.18em;
