@@ -5404,13 +5404,14 @@ a:focus-visible,
   color: var(--gold-bright);
 }
 
-.referral-card {
-  border-left: 3px solid rgba(182, 136, 70, 0.35);
-  border-right: 3px solid rgba(182, 136, 70, 0.35);
+.modal-card.care-sheet-card.referral-card {
+  border-left: 3px solid rgba(182, 136, 70, 0.48);
+  border-right: 3px solid rgba(182, 136, 70, 0.48);
 }
 
 #ref-hero-quote {
-  border-right: 3px solid #D86B85;
+  border-left: 3px solid var(--gold);
+  border-right: 3px solid var(--gold);
 }
 
 :root[data-theme="dark"] .referral-card {
