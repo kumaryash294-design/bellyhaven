@@ -2906,14 +2906,13 @@ a:focus-visible,
   border-radius: inherit;
   pointer-events: none;
   z-index: 2;
-  opacity: var(--glare-opacity, 0.38);
+  opacity: 0.26;
   background: radial-gradient(
-    circle 220px at var(--glare-x, 50%) var(--glare-y, 32%),
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(248, 223, 227, 0.26) 44%,
+    circle 240px at 50% 24%,
+    rgba(255, 252, 246, 0.55) 0%,
+    rgba(248, 223, 227, 0.2) 44%,
     rgba(255, 255, 255, 0) 76%
   );
-  transition: opacity 0.24s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
